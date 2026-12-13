@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* Convivo: solo tema scuro, palette Mediterraneo */
+@theme {
+  --font-sans: Figtree, system-ui, sans-serif;
+  --color-bg: #12181A;
+  --color-card: #1B2326;
+  --color-field: #161E20;
+  --color-line: #2F3C40;
+  --color-edge: #6F7F83;
+  --color-ink: #F1ECE2;
+  --color-soft: #C8CFCB;
+  --color-mute: #A3ADAB;
+  --color-pri: #5BAFC9;
+  --color-onpri: #0E1A1E;
+  --color-tint: #1D3A45;
+  --color-tintink: #93D2E6;
+  --color-ochre: #E9B949;
+  --color-danger: #FF9C8E;
+  --color-dangerbg: #4B2622;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible { outline: 2px solid var(--color-pri); outline-offset: 2px; }
