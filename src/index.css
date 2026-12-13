@@ -21,6 +21,12 @@
 }
 
 html, body, #root { min-height: 100%; }
+html {
+  background: var(--color-bg);
+  -webkit-text-size-adjust: 100%;
+  /* niente zoom con il doppio tocco (e tocchi più rapidi) */
+  touch-action: manipulation;
+}
 body {
   margin: 0;
   background: var(--color-bg);
@@ -28,5 +34,14 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* 16px minimo: sotto questa misura iPhone fa lo zoom quando tocchi un campo */
+input, select, textarea { font-size: max(16px, 1em) !important; }
+/* pulsanti e barre: niente selezione del testo né menu di iOS con la pressione lunga */
+button, nav, header { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* «Riduci movimento» attivo: niente animazioni */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 :focus-visible { outline: 2px solid var(--color-pri); outline-offset: 2px; }

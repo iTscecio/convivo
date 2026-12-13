@@ -25,7 +25,7 @@ export default function Points() {
       <div className="flex items-center gap-4 rounded-[18px] border border-line bg-card p-4">
         <div className="flex grow flex-col gap-1">
           <span id="pts" className="text-[15px] font-semibold">Assegna punti a chi completa un turno</span>
-          <span className="text-[13px] leading-relaxed text-mute">Ogni turno vale dei punti; nella Dashboard si vede chi ha contribuito di più. Si può spegnere in ogni momento.</span>
+          <span className="text-[13px] leading-relaxed text-mute">Nella Dashboard si vede chi ha contribuito di più.</span>
         </div>
         <button type="button" role="switch" aria-checked={on} aria-labelledby="pts" disabled={!isAdmin} onClick={toggle}
           className={cn('relative h-8 w-14 shrink-0 cursor-pointer rounded-full transition-colors disabled:cursor-default disabled:opacity-60', on ? 'bg-pri' : 'bg-line')}>

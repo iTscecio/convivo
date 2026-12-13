@@ -17,6 +17,9 @@ import House from './pages/settings/House'
 import Members from './pages/settings/Members'
 import Points from './pages/settings/Points'
 import Install from './pages/settings/Install'
+import Releases from './pages/settings/Releases'
+import Log from './pages/settings/Log'
+import { WhatsNew } from './components/WhatsNew'
 
 function RequireAuth() {
   const { session, loading } = useAuth()
@@ -38,6 +41,7 @@ function RequireHousehold() {
   return (
     <HouseholdProvider value={{ current, all, isAdmin: current.role === 'admin', userId: session!.user.id }}>
       <Outlet />
+      <WhatsNew />
     </HouseholdProvider>
   )
 }
@@ -65,6 +69,8 @@ export default function App() {
             <Route path="membri" element={<Members />} />
             <Route path="punti" element={<Points />} />
             <Route path="installa" element={<Install />} />
+            <Route path="novita" element={<Releases />} />
+            <Route path="log" element={<Log />} />
           </Route>
         </Route>
       </Route>

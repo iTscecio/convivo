@@ -36,7 +36,7 @@ export function Field({ label, id, hint, ...rest }: InputHTMLAttributes<HTMLInpu
       <label htmlFor={id} className="text-[13px] font-semibold text-soft">{label}</label>
       <input
         id={id}
-        className="h-12 rounded-xl border border-edge bg-field px-3.5 text-[15px] text-ink placeholder:text-mute disabled:opacity-70"
+        className="h-12 rounded-xl border border-edge bg-field px-3.5 text-[16px] text-ink placeholder:text-mute disabled:opacity-70"
         {...rest}
       />
       {hint && <p className="text-[13px] text-mute">{hint}</p>}

@@ -3,4 +3,4 @@ export const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL ?? 'https://sqbaiarkvquqtvpfisqd.supabase.co'
 export const SUPABASE_KEY =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? 'sb_publishable_MXTN-Gez2SSVYnjBh3Qvkg_moFmdKRj'
-export const APP_VERSION = '0.1.0'
+export const APP_VERSION = __APP_VERSION__

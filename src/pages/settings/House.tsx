@@ -33,7 +33,7 @@ export default function House() {
   }
 
   const leave = async () => {
-    if (!window.confirm(`Vuoi uscire da «${h.name}»? Per rientrare servirà un nuovo invito.`)) return
+    if (!window.confirm(`Vuoi uscire da ${h.name}? Per rientrare servirà un nuovo invito.`)) return
     setErr('')
     const { error } = await supabase.from('household_members').delete().eq('household_id', h.id).eq('user_id', userId)
     if (error) return setErr(error.message.includes('almeno un amministratore')
@@ -52,7 +52,7 @@ export default function House() {
         <div className="flex flex-col gap-1.5">
           <label htmlFor="tz" className="text-[13px] font-semibold text-soft">Fuso orario</label>
           <select id="tz" value={tz} disabled={!isAdmin} onChange={(e) => setTz(e.target.value)}
-            className="h-12 rounded-xl border border-edge bg-field px-3 text-[15px] text-ink disabled:opacity-70">
+            className="h-12 rounded-xl border border-edge bg-field px-3 text-[16px] text-ink disabled:opacity-70">
             {!zones.includes(tz) && <option value={tz}>{tz}</option>}
             {zones.map((z) => <option key={z} value={z}>{z.replaceAll('_', ' ')}</option>)}
           </select>

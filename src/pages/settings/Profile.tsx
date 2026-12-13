@@ -47,7 +47,7 @@ export default function Profile() {
         <Field id="last" label="Cognome" value={last} maxLength={80} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" />
       </div>
       <ColorPicker value={color} onChange={setColor} />
-      <p className="text-[13px] text-mute">Il colore vale per «{current.household.name}»: ti riconoscono così nei turni e nel calendario.</p>
+      <p className="text-[13px] text-mute">Il colore vale per {current.household.name} e ti distingue nei turni e nel calendario.</p>
       <ErrorNote>{err}</ErrorNote>
       {msg && <p role="status" className="text-[14px] text-tintink">{msg}</p>}
       <Button type="submit" loading={busy} className="sm:self-start">Salva</Button>

@@ -33,6 +33,15 @@ public/icons/   icone e favicon
 wrangler.jsonc  pubblicazione su Cloudflare
 ```
 
+## Regole per il sito (come Flunora)
+
+- Niente zoom: viewport senza ridimensionamento, `touch-action: manipulation`, pizzico bloccato su Safari. I campi hanno almeno 16px, altrimenti iPhone ingrandisce quando li tocchi.
+- Solo tema scuro. L'icona è sempre quella scura: si cambia in `tools/icona.py` e si rigenera con `python3 tools/icona.py <variante> --png`.
+- Testi brevi e semplici, una frase al massimo sotto ogni cosa, niente virgolette «» intorno ai nomi.
+- Ogni versione ha le sue note in Impostazioni › Novità (`src/lib/releases.ts`); i dettagli tecnici vanno in `CHANGELOG.md`. Il numero di versione è in `package.json`.
+- Errori e avvisi finiscono in Impostazioni › Log, solo sul dispositivo e senza dati personali.
+- Dopo una pubblicazione: aspettare qualche minuto, poi chiudere e riaprire l'app.
+
 ## Supabase
 
 Progetto `sqbaiarkvquqtvpfisqd` (Francoforte). Accesso solo con Google. In *Authentication → URL Configuration* devono esserci il Site URL e gli indirizzi di ritorno del sito (`http://localhost:5173/**` e, dopo la pubblicazione, `https://<indirizzo del sito>/**`).

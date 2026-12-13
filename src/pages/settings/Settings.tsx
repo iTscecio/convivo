@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { ChevronRight, House, LogOut, Smartphone, Star, User, Users, type LucideIcon } from 'lucide-react'
+import { ChevronRight, House, LogOut, ScrollText, Smartphone, Sparkles, Star, User, Users, type LucideIcon } from 'lucide-react'
 import { PageHeader } from '../../components/ui'
 import { supabase } from '../../lib/supabase'
 import { cn } from '../../lib/utils'
@@ -12,6 +12,8 @@ export const SECTIONS: { to: string; label: string; Icon: LucideIcon; group: 'Ca
   { to: 'membri', label: 'Membri e inviti', Icon: Users, group: 'Casa' },
   { to: 'punti', label: 'Punti nei turni', Icon: Star, group: 'Casa' },
   { to: 'installa', label: 'Installa sul telefono', Icon: Smartphone, group: 'App' },
+  { to: 'novita', label: 'Novità', Icon: Sparkles, group: 'App' },
+  { to: 'log', label: 'Log', Icon: ScrollText, group: 'App' },
 ]
 
 export const signOut = () => supabase.auth.signOut()

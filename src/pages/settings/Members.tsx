@@ -60,7 +60,7 @@ export default function Members() {
     await refresh()
   }
   const share = async () => {
-    const text = `Entra in «${current.household.name}» su Convivo`
+    const text = `Entra in ${current.household.name} su Convivo`
     if (navigator.share) { try { await navigator.share({ title: 'Convivo', text, url: link }); return } catch { /* annullato */ } }
     await copy()
   }
@@ -103,7 +103,7 @@ export default function Members() {
                 <div className="flex items-center gap-1">
                   <label className="sr-only" htmlFor={`r-${m.user_id}`}>Ruolo di {name}</label>
                   <select id={`r-${m.user_id}`} value={m.role} onChange={(e) => setMemberRole(m.user_id, e.target.value as Role)}
-                    className="h-11 rounded-[10px] border border-line bg-field px-2 text-[14px] text-ink">
+                    className="h-11 rounded-[10px] border border-line bg-field px-2 text-[16px] text-ink">
                     <option value="member">Membro</option>
                     <option value="admin">Amministratore</option>
                   </select>
@@ -140,7 +140,7 @@ export default function Members() {
               {link ? (
                 <>
                   <input readOnly value={link} aria-label="Link di invito" onFocus={(e) => e.currentTarget.select()}
-                    className="h-12 rounded-xl border border-dashed border-edge bg-transparent px-3.5 text-[14px] text-soft" />
+                    className="h-12 rounded-xl border border-dashed border-edge bg-transparent px-3.5 text-[16px] text-soft" />
                   <Button onClick={share}><Share2 className="size-4" aria-hidden />Condividi link</Button>
                   <Button variant="secondary" onClick={copy}><Copy className="size-4" aria-hidden />{copied ? 'Copiato' : 'Copia'}</Button>
                   <p className="text-[13px] text-mute">Il link si vede solo adesso: se lo perdi, creane uno nuovo.</p>

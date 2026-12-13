@@ -10,7 +10,7 @@ export default function Install() {
   if (isStandalone()) body = <p className="text-[15px] text-soft">Convivo è già installato su questo dispositivo.</p>
   else if (canPromptInstall()) body = (
     <>
-      <p className="text-[15px] text-soft">Aggiungi Convivo alla schermata Home: si apre a tutto schermo, come un’app.</p>
+      <p className="text-[15px] text-soft">Si apre a tutto schermo, come un’app.</p>
       <Button onClick={() => void promptInstall()} className="sm:self-start">Installa Convivo</Button>
     </>
   )

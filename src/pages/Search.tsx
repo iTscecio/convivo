@@ -36,12 +36,12 @@ export default function Search() {
         <label className="flex h-12 items-center gap-2.5 rounded-xl border border-edge bg-field px-3.5">
           <SearchIcon className="size-4 text-mute" aria-hidden />
           <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca in tutta la casa…" aria-label="Cerca in tutta la casa"
-            className="min-w-0 grow bg-transparent text-[15px] text-ink outline-none placeholder:text-mute" />
+            className="min-w-0 grow bg-transparent text-[16px] text-ink outline-none placeholder:text-mute" />
         </label>
         {term.length < 2 ? (
-          <p className="text-[14px] text-mute">Scrivi almeno due lettere: cerco tra turni, bollette, documenti, appuntamenti, attività e spesa.</p>
+          <p className="text-[14px] text-mute">Turni, bollette, documenti, appuntamenti, attività e spesa.</p>
         ) : res.data && res.data.length === 0 ? (
-          <p className="text-[14px] text-mute">Nessun risultato per «{term}».</p>
+          <p className="text-[14px] text-mute">Nessun risultato.</p>
         ) : (
           <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
             {res.data?.map((r) => (
