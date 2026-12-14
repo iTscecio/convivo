@@ -5,7 +5,7 @@ Dettagli tecnici di ogni versione. Le note per chi usa l'app stanno in `src/lib/
 ## 0.1.0 (in lavorazione)
 - IMPR-001: accesso solo con Google (Supabase Auth, PKCE). Nome e cognome copiati da `user_metadata` al primo accesso. Crea casa (`create_household`, fuso dal dispositivo, colore personale). Inviti via link (`create_invite`, `get_invite_preview`, `accept_invite`), annullabili, ruoli membro e amministratore.
 - IMPR-002: home con Dashboard e 4 riquadri (numeri da `get_dashboard_summary`), ricerca (`global_search`), notifiche, Impostazioni (Profilo, Casa, Membri e inviti, Punti nei turni, Installa, Novità, Log). Solo tema scuro.
-- IMPR-003: PWA installabile (vite-plugin-pwa, aggiornamento automatico). Icona sempre scura, variante compatta (C più piccola); `tools/icona.py` la disegna e rigenera i PNG.
+- IMPR-003: PWA installabile (vite-plugin-pwa, aggiornamento automatico). Icona: immagine scelta da Alessio (casa con tre persone, bordo azzurro, sfondo esterno tolto); `tools/icone.py` rigenera tutti i formati da `tools/icona-sorgente.png`.
 - Comportamento da app su iPhone, come Flunora: niente zoom (viewport senza ridimensionamento, `touch-action: manipulation`, blocco del pizzico con `gesturestart`/`gesturechange`), campi ad almeno 16px, niente selezione e menu di iOS su pulsanti e barre, margine per la barra in basso dell'iPhone, meta per l'installazione, animazioni spente con «Riduci movimento».
 - Log degli errori solo sul dispositivo (`localStorage`, al massimo 200 righe, senza email né numeri lunghi) in Impostazioni › Log.
 - Novità: pagina in Impostazioni e pannello automatico dopo un aggiornamento con le versioni non ancora viste (al primo avvio non compare).
