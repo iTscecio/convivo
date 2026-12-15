@@ -36,7 +36,7 @@ wrangler.jsonc  pubblicazione su Cloudflare
 ## Regole per il sito (come Flunora)
 
 - Niente zoom: viewport senza ridimensionamento, `touch-action: manipulation`, pizzico bloccato su Safari. I campi hanno almeno 16px, altrimenti iPhone ingrandisce quando li tocchi.
-- Solo tema scuro. L'icona è l'immagine scelta da Alessio il 14/12 (`tools/icona-sorgente.png`, casa con tre persone, sempre scura, bordo azzurro). Per cambiarla si sostituisce quel file e si lancia `python3 tools/icone.py`.
+- Solo tema scuro. L'icona è la «Casetta 3D di carta» scelta da Alessio il 15/12: il disegno sta in `tools/icona.py`, che rigenera tutte le misure con `python3 tools/icona.py`.
 - Testi brevi e semplici, una frase al massimo sotto ogni cosa, niente virgolette «» intorno ai nomi.
 - Ogni versione ha le sue note in Impostazioni › Novità (`src/lib/releases.ts`); i dettagli tecnici vanno in `CHANGELOG.md`. Il numero di versione è in `package.json`.
 - Errori e avvisi finiscono in Impostazioni › Log, solo sul dispositivo e senza dati personali.
