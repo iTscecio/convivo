@@ -110,7 +110,7 @@ export default function Members() {
                   <Button variant="ghost" className="h-11 px-3 text-danger" onClick={() => remove(m.user_id, name)}>Togli</Button>
                 </div>
               ) : (
-                <span className="rounded-full bg-[#3B3217] px-2.5 py-1 text-[13px] font-semibold text-[#EDCB74]">{roleLabel(m.role)}</span>
+                <span className="rounded-full bg-accentbg px-2.5 py-1 text-[13px] font-semibold text-accentink">{roleLabel(m.role)}</span>
               )}
             </li>
           )

@@ -1,21 +1,27 @@
 @import "tailwindcss";
 
-/* Convivo: solo tema scuro, palette Mediterraneo */
+/* Convivo: solo tema scuro, tema «Blu profondo» (dai colori dell'icona) */
 @theme {
   --font-sans: Figtree, system-ui, sans-serif;
-  --color-bg: #12181A;
-  --color-card: #1B2326;
-  --color-field: #161E20;
-  --color-line: #2F3C40;
-  --color-edge: #6F7F83;
-  --color-ink: #F1ECE2;
-  --color-soft: #C8CFCB;
-  --color-mute: #A3ADAB;
-  --color-pri: #5BAFC9;
-  --color-onpri: #0E1A1E;
-  --color-tint: #1D3A45;
-  --color-tintink: #93D2E6;
-  --color-ochre: #E9B949;
+  --color-bg: #0E1730;
+  --color-card: #16244A;
+  --color-cardhover: #1C2D58;
+  --color-field: #111C3B;
+  --color-line: #2C3D6B;
+  --color-edge: #5D6F9E;
+  --color-ink: #EEF1F8;
+  --color-soft: #C9D1E6;
+  --color-mute: #A7B2CF;
+  --color-pri: #8FB0F5;
+  --color-prihover: #A9C3F8;
+  --color-onpri: #0B1636;
+  --color-tint: #1F3366;
+  --color-tintink: #B9CDFA;
+  --color-accent: #F07A5E;
+  --color-accentbg: #40211A;
+  --color-accentink: #F7A48F;
+  --color-amberbg: #3A3018;
+  --color-amberink: #F8D88F;
   --color-danger: #FF9C8E;
   --color-dangerbg: #4B2622;
 }

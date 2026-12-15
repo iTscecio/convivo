@@ -24,7 +24,7 @@ export function useUnreadCount(householdId: string, userId: string) {
   })
 }
 
-const iconBtn = 'relative flex size-11 items-center justify-center rounded-xl text-ink hover:bg-card md:border md:border-line md:bg-card md:hover:bg-[#222C30]'
+const iconBtn = 'relative flex size-11 items-center justify-center rounded-xl text-ink hover:bg-card md:border md:border-line md:bg-card md:hover:bg-cardhover'
 
 export function TopBar() {
   const { current, userId } = useHousehold()

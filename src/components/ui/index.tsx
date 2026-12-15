@@ -16,8 +16,8 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
       disabled={disabled || loading}
       className={cn(
         'inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-colors disabled:opacity-60 cursor-pointer disabled:cursor-default',
-        variant === 'primary' && 'bg-pri text-onpri hover:bg-[#6FBDD4]',
-        variant === 'secondary' && 'border border-edge bg-card text-ink hover:bg-[#222C30]',
+        variant === 'primary' && 'bg-pri text-onpri hover:bg-prihover',
+        variant === 'secondary' && 'border border-edge bg-card text-ink hover:bg-cardhover',
         variant === 'ghost' && 'bg-transparent text-mute hover:text-ink',
         variant === 'danger' && 'border border-[#6B3A33] bg-dangerbg text-danger hover:bg-[#5A2D28]',
         className,
@@ -53,7 +53,7 @@ export function textOn(hex: string): string {
   const n = parseInt(hex.slice(1), 16)
   const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 })
   const L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
-  return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? '#12181A' : '#FFFFFF'
+  return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? '#0E1730' : '#FFFFFF'
 }
 
 export function Avatar({ text, color, size = 40, label }: { text: string; color?: string; size?: number; label?: string }) {
@@ -62,7 +62,7 @@ export function Avatar({ text, color, size = 40, label }: { text: string; color?
       role="img"
       aria-label={label ?? text}
       className="flex shrink-0 items-center justify-center rounded-full font-bold"
-      style={{ width: size, height: size, fontSize: Math.round(size / 3), background: color ?? '#46281D', color: textOn(color ?? '#46281D') }}
+      style={{ width: size, height: size, fontSize: Math.round(size / 3), background: color ?? '#40211A', color: textOn(color ?? '#40211A') }}
     >
       {text}
     </span>

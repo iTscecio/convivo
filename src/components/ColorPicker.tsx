@@ -15,7 +15,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (hex
               aria-pressed={on}
               onClick={() => onChange(c.hex)}
               className="size-11 cursor-pointer rounded-full"
-              style={{ background: c.hex, boxShadow: on ? '0 0 0 3px #12181A, 0 0 0 5px #F1ECE2' : undefined }}
+              style={{ background: c.hex, boxShadow: on ? '0 0 0 3px #0E1730, 0 0 0 5px #EEF1F8' : undefined }}
             />
           )
         })}

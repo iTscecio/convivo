@@ -24,7 +24,7 @@ export default function Log() {
           <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
             {list.map((e, i) => (
               <li key={i} className="flex flex-col gap-0.5 px-4 py-3">
-                <span className={`text-[12px] font-semibold ${e.level === 'errore' ? 'text-danger' : 'text-[#EDCB74]'}`}>
+                <span className={`text-[12px] font-semibold ${e.level === 'errore' ? 'text-danger' : 'text-amberink'}`}>
                   {e.level} · {e.where} · {when(e.at)} · {e.version}
                 </span>
                 <span className="select-text text-[14px] [overflow-wrap:anywhere]">{e.msg}</span>

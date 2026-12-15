@@ -20,10 +20,10 @@ function useSummary(hid: string) {
 }
 
 const tones = {
-  ochre: { bg: '#3B3217', fg: '#EDCB74' },
-  olive: { bg: '#2B341A', fg: '#BFD077' },
-  clay: { bg: '#47281D', fg: '#F0A98C' },
-  plum: { bg: '#39243A', fg: '#DDA6D0' },
+  ochre: { bg: '#40211A', fg: '#F7A48F' },
+  olive: { bg: '#1F3366', fg: '#B9CDFA' },
+  clay: { bg: '#3A3018', fg: '#F8D88F' },
+  plum: { bg: '#2E2A55', fg: '#CFC6F5' },
   alert: { bg: '#4B2622', fg: '#FF9C8E' },
 }
 
