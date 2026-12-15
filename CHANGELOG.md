@@ -2,6 +2,13 @@
 
 Dettagli tecnici di ogni versione. Le note per chi usa l'app stanno in `src/lib/releases.ts` (Impostazioni › Novità).
 
+## 0.1.1 (15 dicembre 2026)
+- IMPR-009: `TopBar` con il solo logo a sinistra (tolti nome dell'app e nome della casa), senza bordo inferiore, con `pt-4` sopra la barra.
+- IMPR-010: tolto l'`Avatar` dalla `TopBar`; il profilo resta in Impostazioni › Profilo.
+- IMPR-011: nome della casa in un'etichetta (`House` di Lucide) sotto il saluto in `Home`.
+- IMPR-012: `Tile` ridisegnato: icona piccola accanto al titolo, numero grande nel colore della sezione, riga sotto, etichetta solo per le bollette scadute. Spazio tra i riquadri `gap-5` (20px), `md:gap-6`.
+- IMPR-013: barra di scorrimento nascosta (`scrollbar-width: none` e `::-webkit-scrollbar`).
+
 ## 0.1.0 (in lavorazione)
 - IMPR-001: accesso solo con Google (Supabase Auth, PKCE). Nome e cognome copiati da `user_metadata` al primo accesso. Crea casa (`create_household`, fuso dal dispositivo, colore personale). Inviti via link (`create_invite`, `get_invite_preview`, `accept_invite`), annullabili, ruoli membro e amministratore.
 - IMPR-002: home con Dashboard e 4 riquadri (numeri da `get_dashboard_summary`), ricerca (`global_search`), notifiche, Impostazioni (Profilo, Casa, Membri e inviti, Punti nei turni, Installa, Novità, Log). Solo tema scuro, tema «Blu profondo» (fondo #0E1730, carte #16244A, pulsanti #8FB0F5, accento corallo #F07A5E): colori tutti in `src/index.css`.

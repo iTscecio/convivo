@@ -32,7 +32,10 @@ html {
   -webkit-text-size-adjust: 100%;
   /* niente zoom con il doppio tocco (e tocchi più rapidi) */
   touch-action: manipulation;
+  /* niente barra di scorrimento visibile: si scorre lo stesso */
+  scrollbar-width: none;
 }
+::-webkit-scrollbar { display: none; }
 body {
   margin: 0;
   background: var(--color-bg);

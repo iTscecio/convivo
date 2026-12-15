@@ -3,6 +3,17 @@ export type Release = { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '0.1.1',
+    date: '2026-12-15',
+    items: [
+      'Home più pulita: in alto solo l’icona, la ricerca, le notifiche e le impostazioni',
+      'Il profilo si apre dalle Impostazioni',
+      'Il nome della casa sotto il saluto',
+      'Riquadri con il numero in grande e più spazio tra uno e l’altro',
+      'Niente più barra di scorrimento a destra',
+    ],
+  },
+  {
     version: '0.1.0',
     date: '2026-12-13',
     items: [
