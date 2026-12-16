@@ -447,6 +447,8 @@ export type Database = {
           household_id: string
           id: string
           is_manual_assignment: boolean
+          missed_at: string | null
+          original_at: string | null
           photo_document_id: string | null
           points_awarded: number
           reassigned_from: string | null
@@ -465,6 +467,8 @@ export type Database = {
           household_id: string
           id?: string
           is_manual_assignment?: boolean
+          missed_at?: string | null
+          original_at?: string | null
           photo_document_id?: string | null
           points_awarded?: number
           reassigned_from?: string | null
@@ -482,6 +486,8 @@ export type Database = {
           household_id?: string
           id?: string
           is_manual_assignment?: boolean
+          missed_at?: string | null
+          original_at?: string | null
           photo_document_id?: string | null
           points_awarded?: number
           reassigned_from?: string | null
@@ -552,6 +558,7 @@ export type Database = {
       }
       chores: {
         Row: {
+          assign_mode: string
           category_id: string | null
           created_at: string
           created_by: string | null
@@ -568,11 +575,13 @@ export type Database = {
           priority: Database["public"]["Enums"]["priority_level"]
           recurrence: Json | null
           rotation_mode: Database["public"]["Enums"]["rotation_mode"]
+          rotation_period: string
           starts_at: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          assign_mode?: string
           category_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -589,10 +598,12 @@ export type Database = {
           priority?: Database["public"]["Enums"]["priority_level"]
           recurrence?: Json | null
           rotation_mode?: Database["public"]["Enums"]["rotation_mode"]
+          rotation_period?: string
           starts_at: string
           updated_at?: string
         }
         Update: {
+          assign_mode?: string
           category_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -609,6 +620,7 @@ export type Database = {
           priority?: Database["public"]["Enums"]["priority_level"]
           recurrence?: Json | null
           rotation_mode?: Database["public"]["Enums"]["rotation_mode"]
+          rotation_period?: string
           starts_at?: string
           updated_at?: string
         }
@@ -1626,8 +1638,13 @@ export type Database = {
         Args: { p_list_id: string; p_template_id: string }
         Returns: number
       }
+      archive_chore: { Args: { p_chore_id: string }; Returns: undefined }
       can_delete: { Args: { creator: string; hid: string }; Returns: boolean }
       clear_checked_items: { Args: { p_list_id: string }; Returns: number }
+      clear_future_chore_occurrences: {
+        Args: { p_chore_id: string }
+        Returns: undefined
+      }
       create_household: {
         Args: { p_name: string; p_timezone?: string }
         Returns: string
@@ -1668,6 +1685,10 @@ export type Database = {
           status: string
           title: string
         }[]
+      }
+      get_chore_stats: {
+        Args: { p_from: string; p_household_id: string; p_to: string }
+        Returns: Json
       }
       get_dashboard_summary: { Args: { p_household_id: string }; Returns: Json }
       get_expense_stats: {
@@ -1722,6 +1743,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      job_mark_missed_chores: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       log_activity: {
         Args: {
           p_action: string
@@ -1733,6 +1758,10 @@ export type Database = {
         Returns: undefined
       }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      move_chore_occurrence: {
+        Args: { p_day: string; p_id: string }
+        Returns: string
+      }
       my_role: {
         Args: { hid: string }
         Returns: Database["public"]["Enums"]["household_role"]
@@ -1759,6 +1788,22 @@ export type Database = {
         Returns: string
       }
       regenerate_chore: { Args: { p_chore_id: string }; Returns: number }
+      save_chore: {
+        Args: {
+          p_assign_mode: string
+          p_chore_id: string
+          p_household_id: string
+          p_icon: string
+          p_name: string
+          p_people: string[]
+          p_points: number
+          p_recurrence: Json
+          p_rotation_mode: Database["public"]["Enums"]["rotation_mode"]
+          p_rotation_period: string
+          p_starts_at: string
+        }
+        Returns: string
+      }
       search_norm: { Args: { "": string }; Returns: string }
       seed_household_defaults: { Args: { hid: string }; Returns: undefined }
       shares_household: { Args: { other: string }; Returns: boolean }

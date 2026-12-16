@@ -8,6 +8,7 @@ import CreateHousehold from './pages/CreateHousehold'
 import AcceptInvite from './pages/AcceptInvite'
 import Home from './pages/Home'
 import ComingSoon from './pages/ComingSoon'
+import Turni from './pages/turni/Turni'
 import Search from './pages/Search'
 import Notifications from './pages/Notifications'
 import SettingsLayout from './pages/settings/Settings'
@@ -56,7 +57,7 @@ export default function App() {
         <Route element={<RequireHousehold />}>
           <Route index element={<Home />} />
           <Route path="/dashboard" element={<ComingSoon title="Dashboard" />} />
-          <Route path="/turni" element={<ComingSoon title="Gestione turni" />} />
+          <Route path="/turni" element={<Turni />} />
           <Route path="/calendario" element={<ComingSoon title="Calendario condiviso" />} />
           <Route path="/scadenze" element={<ComingSoon title="Scadenze & Documenti" />} />
           <Route path="/attivita" element={<ComingSoon title="Attività & Promemoria" />} />

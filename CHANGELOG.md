@@ -2,6 +2,11 @@
 
 Dettagli tecnici di ogni versione. Le note per chi usa l'app stanno in `src/lib/releases.ts` (Impostazioni › Novità).
 
+## 0.1.2 (16 dicembre 2026)
+- IMPR-004: sezione Turni (`src/pages/turni/`): schede Oggi, Faccende, Statistiche; pannello del turno (fatto, prendo io, sposta, assegna); modulo faccenda; riquadro in home con i miei turni di oggi e quelli da prendere (`useMyChoresToday`). Aggiornamento in tempo reale su `chore_occurrences`.
+- Migrazione `20261216000600_turni.sql` (applicata): `chores.assign_mode` (`rotation`/`free`) e `rotation_period` (`occurrence`/`week`); `chore_occurrences.missed_at` e `original_at`. Generatore riscritto (lista libera, giro a settimana a turno o equilibrato, non ricrea i turni spostati). Trigger: solo gli amministratori danno un turno ad altri, ognuno può prendersene uno; spostamento con data di origine. RPC `save_chore`, `move_chore_occurrence`, `archive_chore`, `get_chore_stats`. Job `job_mark_missed_chores` ogni ora (pg_cron `convivo-chores-missed`): i turni del giorno prima diventano Non fatto (`skipped`).
+- Prove: `src/pages/turni/model.test.ts`, `supabase/tests/20_turni.sql`; aggiornato il test di riassegnazione in `10_behaviour_and_security.sql`.
+
 ## 0.1.1 (15 dicembre 2026)
 - IMPR-009: `TopBar` con il solo logo a sinistra (tolti nome dell'app e nome della casa), senza bordo inferiore, con `pt-4` sopra la barra.
 - IMPR-010: tolto l'`Avatar` dalla `TopBar`; il profilo resta in Impostazioni › Profilo.

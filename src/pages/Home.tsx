@@ -5,6 +5,7 @@ import { TopBar } from '../components/TopBar'
 import { useHousehold, useProfile } from '../lib/household'
 import { supabase } from '../lib/supabase'
 import { euro, greeting, todayLabel } from '../lib/utils'
+import { useMyChoresToday } from './turni/data'
 
 type Summary = Record<string, number>
 
@@ -27,8 +28,8 @@ const tones = {
   alert: { bg: '#4B2622', fg: '#FF9C8E' },
 }
 
-function Tile({ to, title, Icon, tone, value, label, alert }: {
-  to: string; title: string; Icon: LucideIcon; tone: keyof typeof tones; value: number; label: string; alert?: string
+function Tile({ to, title, Icon, tone, value, label, alert, note }: {
+  to: string; title: string; Icon: LucideIcon; tone: keyof typeof tones; value: number; label: string; alert?: string; note?: string
 }) {
   const t = tones[tone]
   return (
@@ -43,6 +44,7 @@ function Tile({ to, title, Icon, tone, value, label, alert }: {
       </div>
       <div className="flex min-h-[22px]">
         {alert && <span className="rounded-full px-2 py-0.5 text-[12px] font-bold md:text-[13px]" style={{ background: tones.alert.bg, color: tones.alert.fg }}>{alert}</span>}
+        {!alert && note && <span className="rounded-full bg-amberbg px-2 py-0.5 text-[12px] font-bold text-amberink md:text-[13px]">{note}</span>}
       </div>
     </Link>
   )
@@ -51,7 +53,8 @@ function Tile({ to, title, Icon, tone, value, label, alert }: {
 const word = (n: number, one: string, many: string) => (n === 1 ? one : many)
 
 export default function Home() {
-  const { current } = useHousehold()
+  const { current, userId } = useHousehold()
+  const mine = useMyChoresToday(current.household.id, current.household.timezone || 'Europe/Rome', userId).data
   const profile = useProfile().data
   const s = useSummary(current.household.id).data ?? {}
   const n = (k: string) => Number(s[k] ?? 0)
@@ -97,7 +100,8 @@ export default function Home() {
 
         <nav aria-label="Sezioni" className="grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-6">
           <Tile to="/turni" title="Gestione turni" Icon={Repeat} tone="ochre"
-            value={n('chores_today_open')} label={word(n('chores_today_open'), 'turno da fare oggi', 'turni da fare oggi')} />
+            value={mine?.mine ?? 0} label={word(mine?.mine ?? 0, 'tuo turno da fare oggi', 'tuoi turni da fare oggi')}
+            note={mine?.free ? `${mine.free} da prendere` : undefined} />
           <Tile to="/calendario" title="Calendario condiviso" Icon={CalendarDays} tone="olive"
             value={n('appointments_upcoming')} label={word(n('appointments_upcoming'), 'appuntamento in settimana', 'appuntamenti in settimana')} />
           <Tile to="/scadenze" title="Scadenze & Documenti" Icon={FileClock} tone="clay"

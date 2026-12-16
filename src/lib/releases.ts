@@ -3,6 +3,18 @@ export type Release = { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '0.1.2',
+    date: '2026-12-16',
+    items: [
+      'Nuova sezione Turni: faccende che si ripetono nei giorni scelti o ogni tot giorni o settimane',
+      'Ogni faccenda gira da sola tra le persone, a ogni volta o a settimana, oppure resta in una lista libera da cui ognuno si prende i turni',
+      'Gli amministratori possono dare un turno a un’altra persona',
+      'Un turno non segnato entro la sua giornata diventa Non fatto e si può spostare a un altro giorno',
+      'Statistiche con punti, classifica della settimana e del mese e faccende più trascurate',
+      'Il riquadro Turni in home mostra i tuoi turni di oggi',
+    ],
+  },
+  {
     version: '0.1.1',
     date: '2026-12-15',
     items: [

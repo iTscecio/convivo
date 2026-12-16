@@ -2,7 +2,7 @@
 
 Gestionale della casa condivisa per famiglie, coppie e conviventi. Interfaccia in italiano, **solo tema scuro** (palette Mediterraneo).
 
-Versione in sviluppo: **0.1.0 – Fondamenta e home** (accesso con Google, creazione della casa, inviti via link, home a 6 riquadri, Impostazioni, app installabile).
+Versione: **0.1.2 – Gestione turni** (faccende ricorrenti con giro automatico o lista libera, Non fatto automatico, statistiche).
 
 ## Tecnologie
 
@@ -26,9 +26,10 @@ src/
   lib/          supabase, accesso (Google), casa attiva, utilità, installazione PWA
   components/   barra in alto, logo, scelta colore, componenti base (ui/)
   pages/        Accesso, Crea casa, Accetta invito, Home, Cerca, Notifiche, sezioni «In arrivo»
+  pages/turni/  Gestione turni: modello (provato), dati Supabase, schermate
   pages/settings/  Profilo, Casa, Membri e inviti, Punti nei turni, Installa
   types/database.ts   tipi generati dal database
-supabase/       migrazioni SQL (già applicate al progetto Supabase di Francoforte) e test SQL
+supabase/       migrazioni SQL (già applicate al progetto Supabase di Francoforte) e test SQL (`tests/apply.sh`, poi `10_…` e `20_turni.sql`)
 public/icons/   icone e favicon
 wrangler.jsonc  pubblicazione su Cloudflare
 ```

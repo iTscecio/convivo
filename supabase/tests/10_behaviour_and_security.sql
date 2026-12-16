@@ -128,10 +128,11 @@ update public.chore_occurrences set status = 'done', completion_notes = 'fatto!'
 select pg_temp.check((select completed_by = 'bbbbbbbb-0000-0000-0000-000000000002' and completed_at is not null and points_awarded = 0
   from public.chore_occurrences where id = (select v::uuid from ctx where k='occB')), 'completamento registra chi e quando (punti disattivati)');
 select pg_temp.check(exists (select 1 from public.activity_log where action = 'completed' and actor_id = 'bbbbbbbb-0000-0000-0000-000000000002'), 'storico attività aggiornato');
--- riassegnazione manuale
+-- riassegnazione manuale (da amministratore: Anna)
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
 update public.chore_occurrences set assignee_id = 'aaaaaaaa-0000-0000-0000-000000000001'
   where id = (select id from public.chore_occurrences where assignee_id = 'bbbbbbbb-0000-0000-0000-000000000002' and status = 'todo' order by scheduled_at limit 1);
-select pg_temp.check(exists (select 1 from public.chore_occurrences where status = 'reassigned' and reassigned_from = 'bbbbbbbb-0000-0000-0000-000000000002' and is_manual_assignment), 'riassegnazione manuale tracciata');
+select pg_temp.check(exists (select 1 from public.chore_occurrences where status = 'todo' and reassigned_from = 'bbbbbbbb-0000-0000-0000-000000000002' and is_manual_assignment), 'riassegnazione manuale tracciata');
 set request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000002';
 select pg_temp.check(exists (select 1 from public.notifications where type = 'chore_assigned'), 'Bruno notificato dei turni assegnati');
 set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
