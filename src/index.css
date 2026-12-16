@@ -83,14 +83,14 @@ button, nav, header { -webkit-user-select: none; user-select: none; -webkit-touc
 .anim-check { animation: cv-check 360ms cubic-bezier(.3,1.6,.5,1); }
 .anim-glow { animation: cv-glow 700ms ease-out; }
 .anim-wiggle { animation: cv-wiggle 600ms ease-in-out; }
-.anim-bubble { animation: cv-bubble 2600ms ease-out both; }
+.anim-bubble { animation: cv-bubble 3100ms ease-out both; }
 .cv-confetti { position: fixed; z-index: 60; pointer-events: none; width: 8px; height: 12px; border-radius: 2px;
   animation: cv-confetti 900ms cubic-bezier(.15,.7,.3,1) forwards; }
 @media (min-width: 768px) { .anim-sheet { animation-name: cv-pop; } }
 
 /* Ingresso: Battito (scelta del 16/12) */
-.splash { animation-duration: 2600ms; animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
-.splash .s-icon, .splash .s-text, .splash .s-ring { animation-duration: 2600ms; animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+.splash { animation-duration: 3100ms; animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+.splash .s-icon, .splash .s-text, .splash .s-ring { animation-duration: 3100ms; animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
 
 @keyframes battito-wrap { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes battito-icon {

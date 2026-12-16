@@ -15,7 +15,7 @@ const ICON = `${import.meta.env.BASE_URL}icons/icon-512.png?v=4`
 
 export function Splash({ houseName, onDone }: { houseName: string; onDone: () => void }) {
   useEffect(() => {
-    const t = window.setTimeout(onDone, reducedMotion() ? 1400 : 2600)
+    const t = window.setTimeout(onDone, reducedMotion() ? 1400 : 3100)
     return () => window.clearTimeout(t)
   }, [onDone])
   return (
