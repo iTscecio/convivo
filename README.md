@@ -2,7 +2,7 @@
 
 Gestionale della casa condivisa per famiglie, coppie e conviventi. Interfaccia in italiano, **solo tema scuro** (palette Mediterraneo).
 
-Versione: **0.1.2 – Gestione turni** (faccende ricorrenti con giro automatico o lista libera, Non fatto automatico, statistiche).
+Versione: **0.1.3 – Miglioramento turni** (minorenni, animazioni, ingresso, Da prendere a 3 giorni).
 
 ## Tecnologie
 
@@ -29,7 +29,7 @@ src/
   pages/turni/  Gestione turni: modello (provato), dati Supabase, schermate
   pages/settings/  Profilo, Casa, Membri e inviti, Punti nei turni, Installa
   types/database.ts   tipi generati dal database
-supabase/       migrazioni SQL (già applicate al progetto Supabase di Francoforte) e test SQL (`tests/apply.sh`, poi `10_…` e `20_turni.sql`)
+supabase/       migrazioni SQL (già applicate al progetto Supabase di Francoforte) e test SQL (`tests/apply.sh`, poi `10_…`, `20_turni.sql`, `30_minorenni.sql`)
 public/icons/   icone e favicon
 wrangler.jsonc  pubblicazione su Cloudflare
 ```

@@ -1,11 +1,12 @@
 // Schermate della sezione Turni: ricevono i dati già pronti e avvisano con le callback.
 // Le usa sia la pagina vera (con Supabase) sia l'anteprima (con dati finti).
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CalendarClock, Check, ChevronRight, Hand, Lock, Plus, Trophy, X } from 'lucide-react'
 import { Avatar, Button, textOn } from '../../components/ui'
 import { cn } from '../../lib/utils'
+import { buzz, confetti, replay } from '../../lib/motion'
 import {
-  addDays, dayTitle, groupForToday, modeLabel, rankStats, repeatLabel, shortDay, WEEKDAYS_SHORT,
+  addDays, dayTitle, freeByDay, groupForToday, modeLabel, rankStats, repeatLabel, shortDay, WEEKDAYS_SHORT,
   type AssignMode, type Chore, type NeglectedChore, type Occ, type Person, type PersonStats,
   type RotationOrder, type RotationPeriod,
 } from './model'
@@ -62,15 +63,23 @@ function Points({ n }: { n: number }) {
 // Scheda Oggi
 // ---------------------------------------------------------------------
 
-function OccCard({ o, today, me, showPoints, onOpen, onDone, onTake }: {
+function OccCard({ o, today, me, showPoints, onOpen, onDone, onTake, index = 0 }: {
   o: Occ; today: string; me: string; showPoints: boolean
-  onOpen: (o: Occ) => void; onDone?: (o: Occ) => void; onTake?: (o: Occ) => void
+  onOpen: (o: Occ) => void; onDone?: (o: Occ) => void; onTake?: (o: Occ) => void; index?: number
 }) {
   const done = o.status === 'done'
   const missed = o.status === 'missed'
   const mine = o.assignee?.id === me
+  const li = useRef<HTMLLIElement>(null)
+  const check = useRef<HTMLButtonElement>(null)
+  const markDone = () => {
+    if (!done) { confetti(check.current); buzz(18) }
+    replay(check.current, 'anim-check')
+    onDone?.(o)
+  }
+  const takeIt = () => { replay(li.current, 'anim-glow'); buzz(); onTake?.(o) }
   return (
-    <li className={cn('flex items-center gap-3 rounded-[16px] border bg-card p-3',
+    <li ref={li} style={{ '--i': index } as CSSProperties} className={cn('anim-item flex items-center gap-3 rounded-[16px] border bg-card p-3',
       missed ? 'border-[#6B3A33]' : mine && !done ? 'border-edge' : 'border-line', done && 'opacity-60')}>
       <button type="button" onClick={() => onOpen(o)} className="flex min-w-0 grow cursor-pointer items-center gap-3 bg-transparent text-left text-ink">
         <Emoji e={o.emoji} />
@@ -87,7 +96,7 @@ function OccCard({ o, today, me, showPoints, onOpen, onDone, onTake }: {
         </span>
       </button>
       {onTake && !o.assignee && (
-        <Button variant="secondary" className="h-10 shrink-0 px-3.5 text-[14px]" onClick={() => onTake(o)}>
+        <Button variant="secondary" className="h-10 shrink-0 px-3.5 text-[14px]" onClick={takeIt}>
           <Hand className="size-4" aria-hidden />Prendo io
         </Button>
       )}
@@ -97,7 +106,7 @@ function OccCard({ o, today, me, showPoints, onOpen, onDone, onTake }: {
         </Button>
       )}
       {onDone && o.assignee && !missed && (
-        <button type="button" onClick={() => onDone(o)} aria-label={done ? `Segna ${o.name} come da fare` : `Segna ${o.name} come fatto`}
+        <button ref={check} type="button" onClick={markDone} aria-label={done ? `Segna ${o.name} come da fare` : `Segna ${o.name} come fatto`}
           aria-pressed={done}
           className={cn('flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2',
             done ? 'border-pri bg-pri text-onpri' : 'border-edge bg-transparent text-transparent hover:border-pri hover:text-pri')}>
@@ -108,14 +117,15 @@ function OccCard({ o, today, me, showPoints, onOpen, onDone, onTake }: {
   )
 }
 
-export function OggiView({ occs, today, me, showPoints, onlyMine, setOnlyMine, onOpen, onDone, onTake }: {
+export function OggiView({ occs, today, me, showPoints, onlyMine, setOnlyMine, onOpen, onDone, onTake, onShowAll }: {
   occs: Occ[]; today: string; me: string; showPoints: boolean
   onlyMine: boolean; setOnlyMine: (v: boolean) => void
-  onOpen: (o: Occ) => void; onDone: (o: Occ) => void; onTake: (o: Occ) => void
+  onOpen: (o: Occ) => void; onDone: (o: Occ) => void; onTake: (o: Occ) => void; onShowAll: () => void
 }) {
-  const g = groupForToday(occs, today, { onlyMine: onlyMine ? me : undefined, me })
-  const empty = !g.missed.length && !g.free.length && !g.days.length
-  const card = (o: Occ) => <OccCard key={o.id} o={o} today={today} me={me} showPoints={showPoints} onOpen={onOpen} onDone={onDone} onTake={onTake} />
+  const g = groupForToday(occs, today, { onlyMine: onlyMine ? me : undefined, me, freeDays: 3 })
+  const empty = !g.missed.length && !g.free.length && !g.days.length && !g.freeMore
+  let n = 0
+  const card = (o: Occ) => <OccCard key={o.id} index={n++} o={o} today={today} me={me} showPoints={showPoints} onOpen={onOpen} onDone={onDone} onTake={onTake} />
   return (
     <div className="flex flex-col gap-5">
       <div className="flex">
@@ -131,10 +141,17 @@ export function OggiView({ occs, today, me, showPoints, onlyMine, setOnlyMine, o
           <ul className="flex flex-col gap-2">{g.missed.map(card)}</ul>
         </section>
       )}
-      {!!g.free.length && (
+      {(!!g.free.length || g.freeMore > 0) && (
         <section className="flex flex-col gap-2">
-          <SectionTitle tone="amber" count={g.free.length}>Da prendere</SectionTitle>
-          <ul className="flex flex-col gap-2">{g.free.map(card)}</ul>
+          <div className="flex items-center justify-between">
+            <SectionTitle tone="amber" count={g.free.length || undefined}>Da prendere</SectionTitle>
+            <button type="button" onClick={onShowAll} className="h-9 cursor-pointer rounded-full bg-transparent px-2 text-[13.5px] font-semibold text-tintink hover:text-ink">
+              Mostra tutti
+            </button>
+          </div>
+          {g.free.length
+            ? <ul className="flex flex-col gap-2">{g.free.map(card)}</ul>
+            : <p className="pl-1 text-[13.5px] text-mute">Niente nei prossimi 3 giorni.</p>}
         </section>
       )}
       {g.days.map(({ day, items }) => (
@@ -167,9 +184,9 @@ export function OccSheet({ o, today, me, isAdmin, people, onClose, onDone, onTak
   const done = o.status === 'done'
   const missed = o.status === 'missed'
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 md:items-center" onClick={onClose}>
+    <div className="anim-fade fixed inset-0 z-30 flex items-end justify-center bg-black/50 md:items-center" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={o.name} onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-md flex-col gap-4 rounded-t-[22px] border border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] md:rounded-[22px]">
+        className="anim-sheet flex w-full max-w-md flex-col gap-4 rounded-t-[22px] border border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] md:rounded-[22px]">
         <div className="flex items-start gap-3">
           <Emoji e={o.emoji} size={48} />
           <div className="flex min-w-0 grow flex-col">
@@ -190,7 +207,7 @@ export function OccSheet({ o, today, me, isAdmin, people, onClose, onDone, onTak
         </div>
 
         {!missed && o.assignee && (
-          <Button onClick={() => onDone(o)} variant={done ? 'secondary' : 'primary'}>
+          <Button onClick={(e) => { if (!done) { confetti(e.currentTarget, 30); buzz(18) } onDone(o) }} variant={done ? 'secondary' : 'primary'}>
             <Check className="size-4" aria-hidden />{done ? 'Segna come da fare' : 'Fatto'}
           </Button>
         )}
@@ -249,16 +266,16 @@ export function OccSheet({ o, today, me, isAdmin, people, onClose, onDone, onTak
 // Scheda Faccende
 // ---------------------------------------------------------------------
 
-export function FaccendeView({ chores, showPoints, onNew, onOpen }: {
-  chores: Chore[]; showPoints: boolean; onNew: () => void; onOpen: (c: Chore) => void
+export function FaccendeView({ chores, showPoints, onNew, onOpen, highlight }: {
+  chores: Chore[]; showPoints: boolean; onNew: () => void; onOpen: (c: Chore) => void; highlight?: string | null
 }) {
   return (
     <div className="flex flex-col gap-3">
       <Button onClick={onNew} className="self-stretch md:self-start"><Plus className="size-4" aria-hidden />Nuova faccenda</Button>
       {!chores.length && <p className="px-1 pt-10 text-center text-[15px] text-mute">Ancora nessuna faccenda.</p>}
       <ul className="flex flex-col gap-2">
-        {chores.map((c) => (
-          <li key={c.id}>
+        {chores.map((c, i) => (
+          <li key={c.id} style={{ '--i': i } as CSSProperties} className={c.id === highlight ? 'anim-pop' : 'anim-item'}>
             <button type="button" onClick={() => onOpen(c)}
               className="flex w-full cursor-pointer items-center gap-3 rounded-[16px] border border-line bg-card p-3 text-left text-ink hover:border-edge">
               <Emoji e={c.emoji} />
@@ -485,5 +502,30 @@ export function TurniTabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void 
   return (
     <Segmented<Tab> label="Sezioni dei turni" value={tab} onChange={setTab}
       options={[{ value: 'oggi', label: 'Oggi' }, { value: 'faccende', label: 'Faccende' }, { value: 'statistiche', label: 'Statistiche' }]} />
+  )
+}
+
+// ---------------------------------------------------------------------
+// Pagina Mostra tutti: tutti i turni liberi in arrivo
+// ---------------------------------------------------------------------
+
+export function FreeAllView({ occs, today, me, showPoints, onOpen, onTake }: {
+  occs: Occ[]; today: string; me: string; showPoints: boolean
+  onOpen: (o: Occ) => void; onTake: (o: Occ) => void
+}) {
+  const days = freeByDay(occs, today)
+  let n = 0
+  if (!days.length) return <p className="px-1 pt-10 text-center text-[15px] text-mute">Nessun turno libero in arrivo.</p>
+  return (
+    <div className="flex flex-col gap-5">
+      {days.map(({ day, items }) => (
+        <section key={day} className="flex flex-col gap-2">
+          <SectionTitle count={items.length}>{dayTitle(day, today)}</SectionTitle>
+          <ul className="flex flex-col gap-2">
+            {items.map((o) => <OccCard key={o.id} index={n++} o={o} today={today} me={me} showPoints={showPoints} onOpen={onOpen} onTake={onTake} />)}
+          </ul>
+        </section>
+      ))}
+    </div>
   )
 }

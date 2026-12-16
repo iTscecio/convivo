@@ -815,6 +815,7 @@ export type Database = {
         Row: {
           color: string
           household_id: string
+          is_minor: boolean
           joined_at: string
           role: Database["public"]["Enums"]["household_role"]
           user_id: string
@@ -823,6 +824,7 @@ export type Database = {
         Insert: {
           color?: string
           household_id: string
+          is_minor?: boolean
           joined_at?: string
           role?: Database["public"]["Enums"]["household_role"]
           user_id: string
@@ -830,6 +832,7 @@ export type Database = {
         Update: {
           color?: string
           household_id?: string
+          is_minor?: boolean
           joined_at?: string
           role?: Database["public"]["Enums"]["household_role"]
           user_id?: string
@@ -1640,6 +1643,7 @@ export type Database = {
       }
       archive_chore: { Args: { p_chore_id: string }; Returns: undefined }
       can_delete: { Args: { creator: string; hid: string }; Returns: boolean }
+      can_see_money: { Args: { hid: string }; Returns: boolean }
       clear_checked_items: { Args: { p_list_id: string }; Returns: number }
       clear_future_chore_occurrences: {
         Args: { p_chore_id: string }
@@ -1686,11 +1690,30 @@ export type Database = {
           title: string
         }[]
       }
+      get_agenda_full: {
+        Args: { p_from: string; p_household_id: string; p_to: string }
+        Returns: {
+          all_day: boolean
+          category_id: string
+          ends_at: string
+          item_id: string
+          kind: string
+          meta: Json
+          person_id: string
+          starts_at: string
+          status: string
+          title: string
+        }[]
+      }
       get_chore_stats: {
         Args: { p_from: string; p_household_id: string; p_to: string }
         Returns: Json
       }
       get_dashboard_summary: { Args: { p_household_id: string }; Returns: Json }
+      get_dashboard_summary_full: {
+        Args: { p_household_id: string }
+        Returns: Json
+      }
       get_expense_stats: {
         Args: { p_from: string; p_household_id: string; p_to: string }
         Returns: {
@@ -1721,6 +1744,16 @@ export type Database = {
         }[]
       }
       global_search: {
+        Args: { p_household_id: string; p_limit?: number; p_query: string }
+        Returns: {
+          item_id: string
+          kind: string
+          occurred_at: string
+          subtitle: string
+          title: string
+        }[]
+      }
+      global_search_full: {
         Args: { p_household_id: string; p_limit?: number; p_query: string }
         Returns: {
           item_id: string

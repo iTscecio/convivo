@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, type Role, type Tables } from './supabase'
 import { useAuth } from './auth'
 
-export type Membership = { role: Role; color: string; household: Tables<'households'> }
+export type Membership = { role: Role; color: string; isMinor: boolean; household: Tables<'households'> }
 export type Profile = Tables<'profiles'>
 
 export function useProfile() {
@@ -29,16 +29,16 @@ export function useMemberships() {
     queryFn: async (): Promise<Membership[]> => {
       const { data, error } = await supabase
         .from('household_members')
-        .select('role, color, household:households(*)')
+        .select('role, color, is_minor, household:households(*)')
         .eq('user_id', uid!)
         .order('joined_at')
       if (error) throw error
-      return (data ?? []).filter((m) => m.household).map((m) => ({ role: m.role, color: m.color, household: m.household! }))
+      return (data ?? []).filter((m) => m.household).map((m) => ({ role: m.role, color: m.color, isMinor: m.is_minor, household: m.household! }))
     },
   })
 }
 
-type Ctx = { current: Membership; all: Membership[]; isAdmin: boolean; userId: string }
+type Ctx = { current: Membership; all: Membership[]; isAdmin: boolean; isMinor: boolean; userId: string }
 const HouseholdContext = createContext<Ctx | null>(null)
 
 export function HouseholdProvider({ value, children }: { value: Ctx; children: ReactNode }) {

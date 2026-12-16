@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, effectiveStatus, fromRecurrence, groupForToday, isoWeekday, modeLabel, rankStats, repeatLabel, toRecurrence, type Occ, type Person, type RepeatRule } from './model'
+import { addDays, effectiveStatus, freeByDay, fromRecurrence, groupForToday, isoWeekday, modeLabel, rankStats, repeatLabel, toRecurrence, type Occ, type Person, type RepeatRule } from './model'
 
 const A: Person = { id: 'a', name: 'Alessio', initials: 'AC', color: '#C4633F' }
 const G: Person = { id: 'g', name: 'Giulia', initials: 'GR', color: '#2F6F86' }
@@ -47,6 +47,14 @@ describe('turni', () => {
     expect(mine.missed).toHaveLength(0)
     expect(mine.free.map((o) => o.id)).toEqual(['libero'])
     expect(mine.days[0].items.map((o) => o.id)).toEqual(['suo'])
+  })
+  it('Da prendere: solo i prossimi 3 giorni', () => {
+    const t = '2026-12-16'
+    const all = [occ('l1', t, null), occ('l2', addDays(t, 2), null), occ('l3', addDays(t, 3), null), occ('l4', addDays(t, 20), null)]
+    const g = groupForToday(all, t, { freeDays: 3 })
+    expect(g.free.map((o) => o.id)).toEqual(['l1', 'l2'])
+    expect(g.freeMore).toBe(2)
+    expect(freeByDay(all, t).map((d) => d.day)).toEqual([t, addDays(t, 2), addDays(t, 3), addDays(t, 20)])
   })
   it('classifica', () => {
     const r = rankStats([{ person: A, done: 5, missed: 0, points: 9 }, { person: G, done: 4, missed: 1, points: 10 }])

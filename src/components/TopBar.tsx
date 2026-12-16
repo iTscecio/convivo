@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, Search, Settings } from 'lucide-react'
-import { Logo } from './Logo'
+import { LogoButton } from './Fun'
 import { useHousehold } from '../lib/household'
 import { supabase } from '../lib/supabase'
 
@@ -30,9 +30,7 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-10 bg-bg/95 pt-4 backdrop-blur md:pt-5">
       <div className="flex h-[60px] items-center gap-1 pl-4 pr-2 md:h-[76px] md:gap-3 md:px-8">
-        <Link to="/" aria-label="Convivo, home" className="mr-2 flex items-center">
-          <Logo size={38} />
-        </Link>
+        <LogoButton size={38} />
         <div className="grow" />
         <Link to="/cerca" className="hidden h-[42px] w-[360px] items-center gap-2.5 rounded-[10px] border border-line bg-field px-3.5 text-[14px] text-mute no-underline md:flex">
           <Search className="size-4" aria-hidden /> Cerca in tutta la casa…

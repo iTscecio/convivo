@@ -2,6 +2,12 @@
 
 Dettagli tecnici di ogni versione. Le note per chi usa l'app stanno in `src/lib/releases.ts` (Impostazioni › Novità).
 
+## 0.1.3 (16 dicembre 2026)
+- IMPR-016: `household_members.is_minor` (migrazione `20261216000700_minorenni.sql`, applicata). Solo gli amministratori lo cambiano (trigger `guard_minor_flag`); un minorenne non può essere amministratore (vincolo). `can_see_money(hid)` usata nelle policy di `bills`, `bill_series`, `bill_payments`, `documents`, `document_links` e dei file `household-files`. `get_agenda`, `global_search`, `get_dashboard_summary` diventano filtri sulle versioni `*_full` (non chiamabili dall'app); `get_expense_stats` vietata ai minorenni; `notify` non manda bollette e documenti ai minorenni. Interruttore Minorenne in Membri e inviti; in home niente «da pagare» per i minorenni. Test `supabase/tests/30_minorenni.sql`.
+- IMPR-014: Da prendere solo per oggi e i 2 giorni dopo (`groupForToday` con `freeDays`); Mostra tutti apre `/turni/da-prendere` con i turni liberi dei prossimi 60 giorni (`useFreeOccurrences`, `FreeAllView`).
+- IMPR-015: animazioni in `src/index.css` (`anim-page` sul cambio pagina, `anim-item` a cascata, `anim-sheet`, `anim-pop`, `anim-glow`) e `src/lib/motion.ts` (coriandoli al Fatto, `navigator.vibrate` dove c'è). `HouseChip` con frase a destra del nome della casa, `LogoButton` che vibra. Tutto spento con Riduci movimento.
+- IMPR-017: `Splash` variante Battito a ogni avvio dell'app (non al cambio pagina), 2,6 s, si salta con un tocco; con Riduci movimento solo la scritta.
+
 ## 0.1.2 (16 dicembre 2026)
 - IMPR-004: sezione Turni (`src/pages/turni/`): schede Oggi, Faccende, Statistiche; pannello del turno (fatto, prendo io, sposta, assegna); modulo faccenda; riquadro in home con i miei turni di oggi e quelli da prendere (`useMyChoresToday`). Aggiornamento in tempo reale su `chore_occurrences`.
 - Migrazione `20261216000600_turni.sql` (applicata): `chores.assign_mode` (`rotation`/`free`) e `rotation_period` (`occurrence`/`week`); `chore_occurrences.missed_at` e `original_at`. Generatore riscritto (lista libera, giro a settimana a turno o equilibrato, non ricrea i turni spostati). Trigger: solo gli amministratori danno un turno ad altri, ognuno può prendersene uno; spostamento con data di origine. RPC `save_chore`, `move_chore_occurrence`, `archive_chore`, `get_chore_stats`. Job `job_mark_missed_chores` ogni ora (pg_cron `convivo-chores-missed`): i turni del giorno prima diventano Non fatto (`skipped`).

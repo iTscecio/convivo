@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './lib/auth'
 import { HouseholdProvider, pickCurrent, useMemberships, useProfile } from './lib/household'
@@ -21,6 +22,7 @@ import Install from './pages/settings/Install'
 import Releases from './pages/settings/Releases'
 import Log from './pages/settings/Log'
 import { WhatsNew } from './components/WhatsNew'
+import { Splash, splashOnce } from './components/Splash'
 
 function RequireAuth() {
   const { session, loading } = useAuth()
@@ -34,15 +36,19 @@ function RequireHousehold() {
   const { session } = useAuth()
   const memberships = useMemberships()
   const profile = useProfile()
+  const loc = useLocation()
+  const [splash, setSplash] = useState(splashOnce)
   if (memberships.isLoading || profile.isLoading) return <Spinner />
   if (memberships.error) return <main className="mx-auto max-w-md p-6"><ErrorNote>{errorText(memberships.error)}</ErrorNote></main>
   const all = memberships.data ?? []
   const current = pickCurrent(all, profile.data?.last_household_id)
   if (!current) return <Navigate to="/nuova-casa" replace />
   return (
-    <HouseholdProvider value={{ current, all, isAdmin: current.role === 'admin', userId: session!.user.id }}>
-      <Outlet />
-      <WhatsNew />
+    <HouseholdProvider value={{ current, all, isAdmin: current.role === 'admin', isMinor: current.isMinor, userId: session!.user.id }}>
+      <div key={loc.pathname} className="anim-page">
+        <Outlet />
+      </div>
+      {splash ? <Splash houseName={current.household.name} onDone={() => setSplash(false)} /> : <WhatsNew />}
     </HouseholdProvider>
   )
 }
@@ -58,6 +64,7 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="/dashboard" element={<ComingSoon title="Dashboard" />} />
           <Route path="/turni" element={<Turni />} />
+          <Route path="/turni/da-prendere" element={<Turni view="free" />} />
           <Route path="/calendario" element={<ComingSoon title="Calendario condiviso" />} />
           <Route path="/scadenze" element={<ComingSoon title="Scadenze & Documenti" />} />
           <Route path="/attivita" element={<ComingSoon title="Attività & Promemoria" />} />

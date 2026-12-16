@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { BarChart3, CalendarDays, ChevronRight, FileClock, House, ListChecks, Repeat, type LucideIcon } from 'lucide-react'
+import { BarChart3, CalendarDays, ChevronRight, FileClock, ListChecks, Repeat, type LucideIcon } from 'lucide-react'
+import { HouseChip } from '../components/Fun'
 import { TopBar } from '../components/TopBar'
 import { useHousehold, useProfile } from '../lib/household'
 import { supabase } from '../lib/supabase'
@@ -53,7 +54,7 @@ function Tile({ to, title, Icon, tone, value, label, alert, note }: {
 const word = (n: number, one: string, many: string) => (n === 1 ? one : many)
 
 export default function Home() {
-  const { current, userId } = useHousehold()
+  const { current, userId, isMinor } = useHousehold()
   const mine = useMyChoresToday(current.household.id, current.household.timezone || 'Europe/Rome', userId).data
   const profile = useProfile().data
   const s = useSummary(current.household.id).data ?? {}
@@ -66,10 +67,7 @@ export default function Home() {
         <div className="flex flex-col gap-0.5">
           <span className="text-[13px] text-mute md:text-[14px]">{todayLabel()}</span>
           <h1 className="text-[24px] font-bold md:text-[32px]">{greeting()}{profile?.first_name ? `, ${profile.first_name}` : ''}</h1>
-          <span className="mt-1.5 inline-flex max-w-full items-center gap-1.5 self-start rounded-full border border-line bg-card px-2.5 py-1 text-[13px] font-semibold text-soft">
-            <House className="size-3.5 shrink-0" aria-hidden />
-            <span className="truncate">{current.household.name}</span>
-          </span>
+          <HouseChip name={current.household.name} />
         </div>
 
         <Link to="/dashboard" className="flex flex-col gap-3 rounded-[18px] border border-line bg-card p-4 text-ink no-underline transition hover:border-edge md:flex-row md:flex-wrap md:items-center md:gap-6 md:rounded-[20px] md:p-6">
@@ -83,10 +81,10 @@ export default function Home() {
             </div>
             <ChevronRight className="size-5 text-mute md:hidden" aria-hidden />
           </div>
-          <div className="grid grid-cols-3 gap-2 md:flex md:gap-8">
+          <div className={`grid gap-2 md:flex md:gap-8 ${isMinor ? 'grid-cols-2' : 'grid-cols-3'}`}>
             {[
               [`${n('chores_week_done')}`, 'turni fatti'],
-              [euro(n('bills_unpaid_amount')), 'da pagare'],
+              ...(isMinor ? [] : [[euro(n('bills_unpaid_amount')), 'da pagare']]),
               [`${n('deadlines_7d')}`, 'scadenze in 7 giorni'],
             ].map(([v, l]) => (
               <div key={l} className="flex flex-col">

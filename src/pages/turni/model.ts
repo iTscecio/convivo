@@ -128,14 +128,18 @@ export function effectiveStatus(o: Pick<Occ, 'status' | 'day'>, today: string): 
 export type OggiGroups = {
   missed: Occ[]
   free: Occ[]
+  /** Turni liberi oltre i giorni mostrati in Da prendere */
+  freeMore: number
   days: { day: string; items: Occ[] }[]
 }
 
 /** Divide i turni per la scheda Oggi: non fatti, liberi da prendere, poi giorno per giorno. */
-export function groupForToday(all: Occ[], today: string, opts: { onlyMine?: string; me?: string; daysAhead?: number } = {}): OggiGroups {
+export function groupForToday(all: Occ[], today: string, opts: { onlyMine?: string; me?: string; daysAhead?: number; freeDays?: number } = {}): OggiGroups {
   const last = addDays(today, opts.daysAhead ?? 6)
   const missed: Occ[] = []
   const free: Occ[] = []
+  let freeMore = 0
+  const lastFree = opts.freeDays ? addDays(today, opts.freeDays - 1) : '9999-12-31'
   const byDay = new Map<string, Occ[]>()
   const sorted = [...all].sort((a, b) => a.day.localeCompare(b.day) || a.name.localeCompare(b.name))
   for (const o of sorted) {
@@ -145,11 +149,12 @@ export function groupForToday(all: Occ[], today: string, opts: { onlyMine?: stri
       if (mine) missed.push({ ...o, status: 'missed' })
       continue
     }
-    if (o.day < today || o.day > last) continue
-    if (!o.assignee && st === 'todo') {
-      free.push(o)
+    if (!o.assignee && st === 'todo' && o.day >= today) {
+      if (o.day <= lastFree) free.push(o)
+      else freeMore++
       continue
     }
+    if (o.day < today || o.day > last) continue
     if (!mine) continue
     const list = byDay.get(o.day) ?? []
     list.push({ ...o, status: st })
@@ -161,10 +166,20 @@ export function groupForToday(all: Occ[], today: string, opts: { onlyMine?: stri
     items: items.sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done')
       || Number(b.assignee?.id === opts.me) - Number(a.assignee?.id === opts.me)),
   }))
-  return { missed, free, days }
+  return { missed, free, freeMore, days }
 }
 
 /** Classifica: prima i punti, poi i turni fatti. */
 export function rankStats(s: PersonStats[]): PersonStats[] {
   return [...s].sort((a, b) => b.points - a.points || b.done - a.done || a.person.name.localeCompare(b.person.name))
+}
+
+/** Turni liberi raggruppati per giorno (pagina Mostra tutti). */
+export function freeByDay(all: Occ[], today: string): { day: string; items: Occ[] }[] {
+  const m = new Map<string, Occ[]>()
+  for (const o of [...all].sort((a, b) => a.day.localeCompare(b.day) || a.name.localeCompare(b.name))) {
+    if (o.assignee || o.status !== 'todo' || o.day < today) continue
+    m.set(o.day, [...(m.get(o.day) ?? []), o])
+  }
+  return [...m.entries()].map(([day, items]) => ({ day, items }))
 }

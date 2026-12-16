@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { ErrorNote, PageHeader, Spinner } from '../../components/ui'
 import { useHousehold } from '../../lib/household'
 import { errorText, supabase } from '../../lib/supabase'
 import { addDays, parseDay, toRecurrence, type Chore, type Occ, type Person } from './model'
-import { dayIn, useChores, useLiveChores, useOccurrences, usePeople, useStats } from './data'
-import { ChoreForm, FaccendeView, OccSheet, OggiView, StatsView, TurniTabs, type ChoreDraft, type Tab } from './views'
+import { dayIn, useChores, useFreeOccurrences, useLiveChores, useOccurrences, usePeople, useStats } from './data'
+import { ChoreForm, FaccendeView, FreeAllView, OccSheet, OggiView, StatsView, TurniTabs, type ChoreDraft, type Tab } from './views'
 
 const TABS: Tab[] = ['oggi', 'faccende', 'statistiche']
 
@@ -35,7 +35,7 @@ function periodRange(today: string, p: 'week' | 'month'): [string, string] {
   return [addDays(today, 1 - w), today]
 }
 
-export default function Turni() {
+export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
   const { current, isAdmin, userId } = useHousehold()
   const h = current.household
   const hid = h.id
@@ -52,6 +52,8 @@ export default function Turni() {
   const [period, setPeriod] = useState<'week' | 'month'>('week')
   const [err, setErr] = useState('')
   const [saving, setSaving] = useState(false)
+  const [highlight, setHighlight] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   const peopleQ = usePeople(hid)
   const people: Person[] | undefined = peopleQ.data
@@ -59,6 +61,7 @@ export default function Turni() {
   const choresQ = useChores(hid, tz, people)
   const [from, to] = periodRange(today, period)
   const statsQ = useStats(hid, from, to, tab === 'statistiche' ? people : undefined)
+  const freeQ = useFreeOccurrences(hid, tz, today, view === 'free' ? people : undefined)
   useLiveChores(hid)
 
   const go = (p: Record<string, string | null>) => {
@@ -68,17 +71,18 @@ export default function Turni() {
   }
   const refresh = () => Promise.all([
     qc.invalidateQueries({ queryKey: ['chore_occ', hid] }),
+    qc.invalidateQueries({ queryKey: ['chore_free', hid] }),
     qc.invalidateQueries({ queryKey: ['chores', hid] }),
     qc.invalidateQueries({ queryKey: ['chore_stats', hid] }),
     qc.invalidateQueries({ queryKey: ['summary', hid] }),
     qc.invalidateQueries({ queryKey: ['my_chores', hid] }),
   ])
-  const run = async (f: () => PromiseLike<{ error: unknown }>) => {
+  const run = async <T,>(f: () => PromiseLike<{ error: unknown; data?: T }>) => {
     setErr('')
-    const { error } = await f()
+    const { error, data } = await f()
     if (error) setErr(niceError(error))
     await refresh()
-    return !error
+    return error ? null : { data }
   }
 
   // --- azioni sui turni ---
@@ -104,12 +108,45 @@ export default function Turni() {
       p_people: d.mode === 'free' ? [] : d.people.map((p) => p.id),
     }))
     setSaving(false)
-    if (ok) go({ modifica: null, scheda: 'faccende' })
+    if (ok) {
+      if (typeof ok.data === 'string') setHighlight(ok.data)
+      go({ modifica: null, scheda: 'faccende' })
+    }
   }
   const remove = async (c: Chore) => {
     if (!window.confirm(`Vuoi eliminare ${c.name}? I turni già fatti restano nelle statistiche.`)) return
     const ok = await run(() => supabase.rpc('archive_chore', { p_chore_id: c.id }))
     if (ok) go({ modifica: null, scheda: 'faccende' })
+  }
+
+  const sheet = (list: Occ[] | undefined) => {
+    const openOcc = list?.find((o) => o.id === openId)
+    const shown = openOcc && openOcc.status === 'todo' && openOcc.day < today ? { ...openOcc, status: 'missed' as const } : openOcc
+    if (!shown || !people) return null
+    return (
+      <OccSheet o={shown} today={today} me={userId} isAdmin={isAdmin} people={people}
+        onClose={() => setOpenId(null)}
+        onDone={async (o) => { setOpenId(null); await done(o) }}
+        onTake={async (o) => { setOpenId(null); await take(o) }}
+        onAssign={async (o, p) => { setOpenId(null); await assign(o, p) }}
+        onMove={async (o, d) => { setOpenId(null); await move(o, d) }} />
+    )
+  }
+
+  if (view === 'free') {
+    return (
+      <div className="min-h-dvh">
+        <PageHeader title="Da prendere" back="/turni" />
+        <main className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 py-4 pb-14">
+          <ErrorNote>{err || (freeQ.error ? errorText(freeQ.error) : '')}</ErrorNote>
+          {freeQ.isLoading || !freeQ.data ? <Spinner /> : (
+            <FreeAllView occs={freeQ.data} today={today} me={userId} showPoints={showPoints}
+              onOpen={(o) => setOpenId(o.id)} onTake={take} />
+          )}
+        </main>
+        {sheet(freeQ.data)}
+      </div>
+    )
   }
 
   const loading = peopleQ.isLoading || occQ.isLoading || choresQ.isLoading
@@ -131,9 +168,6 @@ export default function Turni() {
     )
   }
 
-  const openOcc = occQ.data?.find((o) => o.id === openId)
-  const shown = openOcc && openOcc.status === 'todo' && openOcc.day < today ? { ...openOcc, status: 'missed' as const } : openOcc
-
   return (
     <div className="min-h-dvh">
       <PageHeader title="Gestione turni" />
@@ -145,10 +179,10 @@ export default function Turni() {
             {tab === 'oggi' && (
               <OggiView occs={occQ.data ?? []} today={today} me={userId} showPoints={showPoints}
                 onlyMine={onlyMine} setOnlyMine={setOnlyMine}
-                onOpen={(o) => setOpenId(o.id)} onDone={done} onTake={take} />
+                onOpen={(o) => setOpenId(o.id)} onDone={done} onTake={take} onShowAll={() => navigate('/turni/da-prendere')} />
             )}
             {tab === 'faccende' && (
-              <FaccendeView chores={choresQ.data ?? []} showPoints={showPoints}
+              <FaccendeView chores={choresQ.data ?? []} showPoints={showPoints} highlight={highlight}
                 onNew={() => go({ modifica: 'nuova' })} onOpen={(c) => go({ modifica: c.id })} />
             )}
             {tab === 'statistiche' && (statsQ.isLoading ? <Spinner /> : (
@@ -158,14 +192,7 @@ export default function Turni() {
           </>
         )}
       </main>
-      {shown && people && (
-        <OccSheet o={shown} today={today} me={userId} isAdmin={isAdmin} people={people}
-          onClose={() => setOpenId(null)}
-          onDone={async (o) => { setOpenId(null); await done(o) }}
-          onTake={async (o) => { setOpenId(null); await take(o) }}
-          onAssign={async (o, p) => { setOpenId(null); await assign(o, p) }}
-          onMove={async (o, d) => { setOpenId(null); await move(o, d) }} />
-      )}
+      {sheet(occQ.data)}
     </div>
   )
 }

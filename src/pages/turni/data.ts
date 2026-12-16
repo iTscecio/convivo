@@ -65,6 +65,28 @@ export function useOccurrences(hid: string, tz: string, today: string, people: P
   })
 }
 
+/** Tutti i turni liberi dei prossimi 60 giorni (pagina Mostra tutti). */
+export function useFreeOccurrences(hid: string, tz: string, today: string, people: Person[] | undefined) {
+  return useQuery({
+    queryKey: ['chore_free', hid, today],
+    enabled: !!people,
+    queryFn: async (): Promise<Occ[]> => {
+      const { data, error } = await supabase.from('chore_occurrences')
+        .select('id, chore_id, scheduled_at, status, assignee_id, is_manual_assignment, missed_at, chore:chores(name, icon, points)')
+        .eq('household_id', hid).is('assignee_id', null).in('status', ['todo', 'reassigned'])
+        .gte('scheduled_at', rangeIso(today, 0))
+        .lt('scheduled_at', rangeIso(today, 61))
+        .order('scheduled_at')
+      if (error) throw error
+      return data.map((r) => ({
+        id: r.id, choreId: r.chore_id, name: r.chore?.name ?? '', emoji: r.chore?.icon ?? '🧽',
+        day: dayIn(tz, r.scheduled_at), status: 'todo' as OccStatus, assignee: null,
+        locked: r.is_manual_assignment, points: r.chore?.points ?? 0, wasMissed: !!r.missed_at,
+      }))
+    },
+  })
+}
+
 export function useChores(hid: string, tz: string, people: Person[] | undefined) {
   return useQuery({
     queryKey: ['chores', hid],
@@ -116,6 +138,7 @@ export function useLiveChores(hid: string) {
     const ch = supabase.channel(`turni-${hid}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'chore_occurrences', filter: `household_id=eq.${hid}` }, () => {
         qc.invalidateQueries({ queryKey: ['chore_occ', hid] })
+        qc.invalidateQueries({ queryKey: ['chore_free', hid] })
         qc.invalidateQueries({ queryKey: ['summary', hid] })
         qc.invalidateQueries({ queryKey: ['my_chores', hid] })
       })

@@ -3,6 +3,17 @@ export type Release = { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '0.1.3',
+    date: '2026-12-16',
+    items: [
+      'Animazione d’ingresso con il benvenuto nella tua casa',
+      'Animazioni più morbide in tutta l’app e coriandoli quando completi un turno',
+      'Tocca il nome della casa per una frase, tocca l’icona per farla vibrare',
+      'Da prendere mostra i prossimi 3 giorni, con Mostra tutti per l’elenco completo',
+      'Gli amministratori possono segnare chi è minorenne: non vede bollette, spese e documenti',
+    ],
+  },
+  {
     version: '0.1.2',
     date: '2026-12-16',
     items: [
