@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { ErrorNote, PageHeader, Spinner } from '../../components/ui'
 import { useHousehold } from '../../lib/household'
 import { errorText, supabase } from '../../lib/supabase'
 import { addDays, parseDay, toRecurrence, type Chore, type Occ, type Person } from './model'
-import { dayIn, useChores, useFreeOccurrences, useLiveChores, useOccurrences, usePeople, useStats } from './data'
-import { ChoreForm, FaccendeView, FreeAllView, OccSheet, OggiView, StatsView, TurniTabs, type ChoreDraft, type Tab } from './views'
+import { dayIn, newBadges, useChores, useFreeOccurrences, useLiveChores, useOccurrences, usePeople, useStats, useStreaks } from './data'
+import { Celebration, ChoreForm, ExtractButton, ExtractSheet, FaccendeView, FreeAllView, OccSheet, OggiView, StatsView, TurniTabs, type ChoreDraft, type Tab } from './views'
 
 const TABS: Tab[] = ['oggi', 'faccende', 'statistiche']
 
@@ -53,6 +53,8 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
   const [err, setErr] = useState('')
   const [saving, setSaving] = useState(false)
   const [highlight, setHighlight] = useState<string | null>(null)
+  const [extracting, setExtracting] = useState(false)
+  const [party, setParty] = useState<string[] | null>(null)
   const navigate = useNavigate()
 
   const peopleQ = usePeople(hid)
@@ -63,6 +65,15 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
   const statsQ = useStats(hid, from, to, tab === 'statistiche' ? people : undefined)
   const freeQ = useFreeOccurrences(hid, tz, today, view === 'free' ? people : undefined)
   useLiveChores(hid)
+  const streaksQ = useStreaks(hid)
+  const myBadges = streaksQ.data?.find((x) => x.userId === userId)?.badges
+  const badgeKey = myBadges?.join(',')
+  useEffect(() => {
+    if (!myBadges) return
+    const fresh = newBadges(hid, userId, myBadges)
+    if (fresh.length) setParty(fresh)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [badgeKey, hid, userId])
 
   const go = (p: Record<string, string | null>) => {
     const n = new URLSearchParams(params)
@@ -74,6 +85,7 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
     qc.invalidateQueries({ queryKey: ['chore_free', hid] }),
     qc.invalidateQueries({ queryKey: ['chores', hid] }),
     qc.invalidateQueries({ queryKey: ['chore_stats', hid] }),
+    qc.invalidateQueries({ queryKey: ['chore_streaks', hid] }),
     qc.invalidateQueries({ queryKey: ['summary', hid] }),
     qc.invalidateQueries({ queryKey: ['my_chores', hid] }),
   ])
@@ -90,6 +102,21 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
   const take = (o: Occ) => run(() => supabase.from('chore_occurrences').update({ assignee_id: userId }).eq('id', o.id))
   const assign = (o: Occ, p: Person | null) => run(() => supabase.from('chore_occurrences').update({ assignee_id: p?.id ?? null }).eq('id', o.id))
   const move = (o: Occ, day: string) => run(() => supabase.rpc('move_chore_occurrence', { p_id: o.id, p_day: day }))
+  const findNext = async (c: Chore): Promise<Occ | null> => {
+    const [y, m, d] = today.split('-').map(Number)
+    const { data, error } = await supabase.from('chore_occurrences')
+      .select('id, chore_id, scheduled_at, status, assignee_id, is_manual_assignment, missed_at')
+      .eq('chore_id', c.id).in('status', ['todo', 'reassigned'])
+      .gte('scheduled_at', new Date(y, m - 1, d).toISOString())
+      .order('scheduled_at').limit(1).maybeSingle()
+    if (error) { setErr(niceError(error)); return null }
+    if (!data) return null
+    return {
+      id: data.id, choreId: c.id, name: c.name, emoji: c.emoji, day: dayIn(tz, data.scheduled_at), status: 'todo',
+      assignee: people?.find((p) => p.id === data.assignee_id) ?? null, locked: data.is_manual_assignment,
+      points: c.points, wasMissed: !!data.missed_at,
+    }
+  }
 
   // --- faccende ---
   const save = async (d: ChoreDraft) => {
@@ -177,7 +204,8 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
         {loading ? <Spinner /> : (
           <>
             {tab === 'oggi' && (
-              <OggiView occs={occQ.data ?? []} today={today} me={userId} showPoints={showPoints}
+              <OggiView occs={occQ.data ?? []} today={today} me={userId} isAdmin={isAdmin} showPoints={showPoints}
+                extra={isAdmin ? <ExtractButton onClick={() => setExtracting(true)} /> : undefined}
                 onlyMine={onlyMine} setOnlyMine={setOnlyMine}
                 onOpen={(o) => setOpenId(o.id)} onDone={done} onTake={take} onShowAll={() => navigate('/turni/da-prendere')} />
             )}
@@ -187,12 +215,23 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
             )}
             {tab === 'statistiche' && (statsQ.isLoading ? <Spinner /> : (
               <StatsView period={period} setPeriod={setPeriod} stats={statsQ.data?.stats ?? []}
-                neglected={statsQ.data?.neglected ?? []} me={userId} showPoints={showPoints} />
+                neglected={statsQ.data?.neglected ?? []} me={userId} showPoints={showPoints}
+                streaks={(streaksQ.data ?? []).flatMap((x) => {
+                  const person = people?.find((p) => p.id === x.userId)
+                  return person ? [{ person, current: x.current, best: x.best, badges: x.badges }] : []
+                })} />
             ))}
           </>
         )}
       </main>
       {sheet(occQ.data)}
+      {extracting && people && (
+        <ExtractSheet chores={choresQ.data ?? []} people={people} me={userId} today={today}
+          onFindNext={findNext}
+          onAssign={async (o, p) => !!(await run(() => supabase.from('chore_occurrences').update({ assignee_id: p.id }).eq('id', o.id)))}
+          onClose={() => setExtracting(false)} />
+      )}
+      {party && <Celebration badges={party} onClose={() => setParty(null)} />}
     </div>
   )
 }

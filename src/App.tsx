@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './lib/auth'
 import { HouseholdProvider, pickCurrent, useMemberships, useProfile } from './lib/household'
@@ -22,7 +22,11 @@ import Install from './pages/settings/Install'
 import Releases from './pages/settings/Releases'
 import Log from './pages/settings/Log'
 import { WhatsNew } from './components/WhatsNew'
-import { Splash, splashOnce } from './components/Splash'
+import { Splash, rememberHouse, splashAtStart } from './components/Splash'
+
+/** Vero finché l'ingresso è sullo schermo (le Novità aspettano). */
+const SplashOn = createContext(false)
+const START_HOUSE = splashAtStart()
 
 function RequireAuth() {
   const { session, loading } = useAuth()
@@ -37,7 +41,9 @@ function RequireHousehold() {
   const memberships = useMemberships()
   const profile = useProfile()
   const loc = useLocation()
-  const [splash, setSplash] = useState(splashOnce)
+  const splashOn = useContext(SplashOn)
+  const houseName = memberships.data && pickCurrent(memberships.data, profile.data?.last_household_id)?.household.name
+  useEffect(() => { if (houseName) rememberHouse(houseName) }, [houseName])
   if (memberships.isLoading || profile.isLoading) return <Spinner />
   if (memberships.error) return <main className="mx-auto max-w-md p-6"><ErrorNote>{errorText(memberships.error)}</ErrorNote></main>
   const all = memberships.data ?? []
@@ -48,14 +54,17 @@ function RequireHousehold() {
       <div key={loc.pathname} className="anim-page">
         <Outlet />
       </div>
-      {splash ? <Splash houseName={current.household.name} onDone={() => setSplash(false)} /> : <WhatsNew />}
+      {!splashOn && <WhatsNew />}
     </HouseholdProvider>
   )
 }
 
 export default function App() {
+  const [splash, setSplash] = useState(START_HOUSE)
   return (
-    <Routes>
+    <SplashOn.Provider value={!!splash}>
+      {splash && <Splash houseName={splash} onDone={() => setSplash(null)} />}
+      <Routes>
       <Route path="/accesso" element={<Login />} />
       <Route element={<RequireAuth />}>
         <Route path="/nuova-casa" element={<CreateHousehold />} />
@@ -83,6 +92,7 @@ export default function App() {
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </SplashOn.Provider>
   )
 }

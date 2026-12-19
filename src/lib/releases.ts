@@ -3,6 +3,19 @@ export type Release = { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '0.1.4',
+    date: '2026-12-19',
+    items: [
+      'Estrai a sorte chi fa una faccenda',
+      'Serie di giorni e traguardi nelle Statistiche, con festa quando ne raggiungi uno',
+      'L’ordine del giro si cambia trascinando le persone',
+      'Solo gli amministratori possono segnare come fatti i turni degli altri',
+      'Lo schermo sotto resta fermo quando si apre un pannello',
+      'Risolto un bug per cui Prendo io e il giorno si sovrapponevano sui turni non fatti (bug #002)',
+      'Risolto un bug per cui prima dell’ingresso si vedeva il caricamento (bug #001)',
+    ],
+  },
+  {
     version: '0.1.3',
     date: '2026-12-16',
     items: [

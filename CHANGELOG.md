@@ -2,6 +2,16 @@
 
 Dettagli tecnici di ogni versione. Le note per chi usa l'app stanno in `src/lib/releases.ts` (Impostazioni › Novità).
 
+## 0.1.4 (19 dicembre 2026)
+- #002: `groupForToday` non mette in Non fatti i turni liberi scaduti senza assegnatario (restano nelle statistiche come rimasti liberi); sulle carte Non fatto solo Sposta, niente Prendo io.
+- IMPR-018: migrazione `20261219000800_turni_permessi_serie.sql` (applicata). `chore_occurrence_before_update`: Fatto/da fare solo sul proprio turno o da amministratore (42501); `completed_by` = assegnatario del turno (o chi segna, se era libero). Nell'app il cerchio e il tasto Fatto compaiono solo sui propri turni, o su tutti per gli amministratori.
+- #001: l'ingresso parte da `App` all'avvio, prima di caricare sessione e casa, con il nome salvato in `localStorage` (`convivo.casa`, `rememberHouse`) e solo se c'è una sessione salvata; le Novità aspettano la fine dell'ingresso (`SplashOn`).
+- IMPR-024: `PeopleOrder` nel modulo faccenda, riordino a trascinamento con pointer events (dito e mouse) e frecce da tastiera sulla maniglia.
+- IMPR-022: RPC `get_chore_streaks` (serie attuale, record, totale, traguardi `turni_1/10/50/100`, `serie_3/7/30`); sezione Serie e traguardi in Statistiche; `Celebration` con coriandoli per i traguardi nuovi (già visti in `localStorage`, la prima volta senza festa).
+- IMPR-019: `ExtractSheet` (solo amministratori): faccenda → prossimo turno da fare → persone da escludere → estrazione animata con `crypto.getRandomValues` → assegnazione.
+- `useScrollLock` (`src/lib/scrollLock.ts`): lo schermo sotto non scorre con pannelli, Estrai, festa, Novità e ingresso aperti.
+- Test: `supabase/tests/40_permessi_serie.sql`, nuovi casi in `model.test.ts`.
+
 ## 0.1.3 (16 dicembre 2026)
 - IMPR-016: `household_members.is_minor` (migrazione `20261216000700_minorenni.sql`, applicata). Solo gli amministratori lo cambiano (trigger `guard_minor_flag`); un minorenne non può essere amministratore (vincolo). `can_see_money(hid)` usata nelle policy di `bills`, `bill_series`, `bill_payments`, `documents`, `document_links` e dei file `household-files`. `get_agenda`, `global_search`, `get_dashboard_summary` diventano filtri sulle versioni `*_full` (non chiamabili dall'app); `get_expense_stats` vietata ai minorenni; `notify` non manda bollette e documenti ai minorenni. Interruttore Minorenne in Membri e inviti; in home niente «da pagare» per i minorenni. Test `supabase/tests/30_minorenni.sql`.
 - IMPR-014: Da prendere solo per oggi e i 2 giorni dopo (`groupForToday` con `freeDays`); Mostra tutti apre `/turni/da-prendere` con i turni liberi dei prossimi 60 giorni (`useFreeOccurrences`, `FreeAllView`).

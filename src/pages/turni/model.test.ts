@@ -48,6 +48,12 @@ describe('turni', () => {
     expect(mine.free.map((o) => o.id)).toEqual(['libero'])
     expect(mine.days[0].items.map((o) => o.id)).toEqual(['suo'])
   })
+  it('Non fatti: i turni liberi scaduti senza nessuno non ci sono', () => {
+    const t = '2026-12-16'
+    const g = groupForToday([occ('libero-ieri', '2026-12-15', null), occ('mio-ieri', '2026-12-15', A)], t)
+    expect(g.missed.map((o) => o.id)).toEqual(['mio-ieri'])
+    expect(g.free).toHaveLength(0)
+  })
   it('Da prendere: solo i prossimi 3 giorni', () => {
     const t = '2026-12-16'
     const all = [occ('l1', t, null), occ('l2', addDays(t, 2), null), occ('l3', addDays(t, 3), null), occ('l4', addDays(t, 20), null)]

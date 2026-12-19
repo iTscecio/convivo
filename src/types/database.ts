@@ -1709,6 +1709,7 @@ export type Database = {
         Args: { p_from: string; p_household_id: string; p_to: string }
         Returns: Json
       }
+      get_chore_streaks: { Args: { p_household_id: string }; Returns: Json }
       get_dashboard_summary: { Args: { p_household_id: string }; Returns: Json }
       get_dashboard_summary_full: {
         Args: { p_household_id: string }

@@ -146,7 +146,8 @@ export function groupForToday(all: Occ[], today: string, opts: { onlyMine?: stri
     const st = effectiveStatus(o, today)
     const mine = !opts.onlyMine || o.assignee?.id === opts.onlyMine
     if (st === 'missed') {
-      if (mine) missed.push({ ...o, status: 'missed' })
+      // un turno libero scaduto senza nessuno non è di nessuno: resta solo nelle statistiche
+      if (mine && o.assignee) missed.push({ ...o, status: 'missed' })
       continue
     }
     if (!o.assignee && st === 'todo' && o.day >= today) {
@@ -182,4 +183,14 @@ export function freeByDay(all: Occ[], today: string): { day: string; items: Occ[
     m.set(o.day, [...(m.get(o.day) ?? []), o])
   }
   return [...m.entries()].map(([day, items]) => ({ day, items }))
+}
+
+export const BADGES: Record<string, { label: string; emoji: string }> = {
+  turni_1: { label: 'Primo turno', emoji: '🌱' },
+  turni_10: { label: '10 turni', emoji: '⭐' },
+  turni_50: { label: '50 turni', emoji: '🏅' },
+  turni_100: { label: '100 turni', emoji: '🏆' },
+  serie_3: { label: '3 giorni di fila', emoji: '🔥' },
+  serie_7: { label: 'Una settimana di fila', emoji: '💪' },
+  serie_30: { label: 'Un mese di fila', emoji: '👑' },
 }

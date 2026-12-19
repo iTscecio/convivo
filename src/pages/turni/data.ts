@@ -168,3 +168,31 @@ export function useMyChoresToday(hid: string, tz: string, userId: string) {
     },
   })
 }
+
+export type Streak = { userId: string; current: number; best: number; total: number; badges: string[] }
+
+export function useStreaks(hid: string) {
+  return useQuery({
+    queryKey: ['chore_streaks', hid],
+    queryFn: async (): Promise<Streak[]> => {
+      const { data, error } = await supabase.rpc('get_chore_streaks', { p_household_id: hid })
+      if (error) throw error
+      return ((data ?? []) as { user_id: string; current: number; best: number; total: number; badges: string[] }[])
+        .map((s) => ({ userId: s.user_id, current: Number(s.current), best: Number(s.best), total: Number(s.total), badges: s.badges ?? [] }))
+    },
+  })
+}
+
+/** Traguardi nuovi rispetto a quelli già festeggiati su questo telefono. */
+export function newBadges(hid: string, userId: string, badges: string[]): string[] {
+  const key = `convivo.traguardi.${hid}.${userId}`
+  try {
+    const raw = localStorage.getItem(key)
+    localStorage.setItem(key, JSON.stringify(badges))
+    if (raw === null) return [] // prima volta: niente festa per quelli vecchi
+    const seen = new Set(JSON.parse(raw) as string[])
+    return badges.filter((b) => !seen.has(b))
+  } catch {
+    return []
+  }
+}
