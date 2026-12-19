@@ -5,8 +5,8 @@ import { ErrorNote, PageHeader, Spinner } from '../../components/ui'
 import { useHousehold } from '../../lib/household'
 import { errorText, supabase } from '../../lib/supabase'
 import { addDays, parseDay, toRecurrence, type Chore, type Occ, type Person } from './model'
-import { dayIn, newBadges, useChores, useFreeOccurrences, useLiveChores, useOccurrences, usePeople, useStats, useStreaks } from './data'
-import { Celebration, ChoreForm, ExtractButton, ExtractSheet, FaccendeView, FreeAllView, OccSheet, OggiView, StatsView, TurniTabs, type ChoreDraft, type Tab } from './views'
+import { db, dayIn, newBadges, turnsOf, useChores, useSwaps, useFreeOccurrences, useLiveChores, useOccurrences, usePeople, useStats, useStreaks } from './data'
+import { Celebration, ChoreForm, ExtractButton, ExtractSheet, SwapBanner, SwapSheet, FaccendeView, FreeAllView, OccSheet, OggiView, StatsView, TurniTabs, type ChoreDraft, type Tab } from './views'
 
 const TABS: Tab[] = ['oggi', 'faccende', 'statistiche']
 
@@ -18,6 +18,8 @@ function niceError(e: unknown): string {
   if (/fatto non si sposta/.test(msg)) return 'Un turno fatto non si sposta.'
   if (/deve ancora venire/.test(msg)) return 'Scegli oggi o un giorno che deve ancora venire.'
   if (/almeno una persona/.test(msg)) return 'Scegli almeno una persona per il giro.'
+  if (/già una richiesta/.test(msg)) return 'C’è già una richiesta aperta per questo turno.'
+  if (/non vale più|non si può più scambiare|non è valido/.test(msg)) return 'Uno dei turni è cambiato o è già passato: lo scambio non vale più.'
   return errorText(e)
 }
 
@@ -55,6 +57,7 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
   const [highlight, setHighlight] = useState<string | null>(null)
   const [extracting, setExtracting] = useState(false)
   const [party, setParty] = useState<string[] | null>(null)
+  const [swapId, setSwapId] = useState<string | null>(null)
   const navigate = useNavigate()
 
   const peopleQ = usePeople(hid)
@@ -66,6 +69,7 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
   const freeQ = useFreeOccurrences(hid, tz, today, view === 'free' ? people : undefined)
   useLiveChores(hid)
   const streaksQ = useStreaks(hid)
+  const swapsQ = useSwaps(hid, tz, userId, people)
   const myBadges = streaksQ.data?.find((x) => x.userId === userId)?.badges
   const badgeKey = myBadges?.join(',')
   useEffect(() => {
@@ -86,6 +90,7 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
     qc.invalidateQueries({ queryKey: ['chores', hid] }),
     qc.invalidateQueries({ queryKey: ['chore_stats', hid] }),
     qc.invalidateQueries({ queryKey: ['chore_streaks', hid] }),
+    qc.invalidateQueries({ queryKey: ['chore_swaps', hid] }),
     qc.invalidateQueries({ queryKey: ['summary', hid] }),
     qc.invalidateQueries({ queryKey: ['my_chores', hid] }),
   ])
@@ -156,7 +161,8 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
         onDone={async (o) => { setOpenId(null); await done(o) }}
         onTake={async (o) => { setOpenId(null); await take(o) }}
         onAssign={async (o, p) => { setOpenId(null); await assign(o, p) }}
-        onMove={async (o, d) => { setOpenId(null); await move(o, d) }} />
+        onMove={async (o, d) => { setOpenId(null); await move(o, d) }}
+        onSwap={(o) => { setOpenId(null); setSwapId(o.id) }} />
     )
   }
 
@@ -203,11 +209,15 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
         <ErrorNote>{err || (loadErr ? errorText(loadErr) : '')}</ErrorNote>
         {loading ? <Spinner /> : (
           <>
-            {tab === 'oggi' && (
+            {tab === 'oggi' && (<>
+              <SwapBanner swaps={swapsQ.data ?? []} today={today}
+                onAnswer={(sw, ok) => run(() => db.rpc('respond_swap', { p_swap: sw.id, p_accept: ok }))}
+                onCancel={(sw) => run(() => db.rpc('cancel_swap', { p_swap: sw.id }))} />
               <OggiView occs={occQ.data ?? []} today={today} me={userId} isAdmin={isAdmin} showPoints={showPoints}
                 extra={isAdmin ? <ExtractButton onClick={() => setExtracting(true)} /> : undefined}
                 onlyMine={onlyMine} setOnlyMine={setOnlyMine}
                 onOpen={(o) => setOpenId(o.id)} onDone={done} onTake={take} onShowAll={() => navigate('/turni/da-prendere')} />
+            </>
             )}
             {tab === 'faccende' && (
               <FaccendeView chores={choresQ.data ?? []} showPoints={showPoints} highlight={highlight}
@@ -231,6 +241,15 @@ export default function Turni({ view = 'main' }: { view?: 'main' | 'free' }) {
           onAssign={async (o, p) => !!(await run(() => supabase.from('chore_occurrences').update({ assignee_id: p.id }).eq('id', o.id)))}
           onClose={() => setExtracting(false)} />
       )}
+      {swapId && people && (() => {
+        const o = occQ.data?.find((x) => x.id === swapId)
+        return o ? (
+          <SwapSheet o={o} people={people} me={userId} today={today}
+            loadTurns={(p) => turnsOf(hid, tz, today, p.id).catch(() => [])}
+            onSend={async (to, t) => !!(await run(() => db.rpc('propose_swap', { p_from_occ: o.id, p_to_user: to.id, p_to_occ: t?.id ?? null })))}
+            onClose={() => setSwapId(null)} />
+        ) : null
+      })()}
       {party && <Celebration badges={party} onClose={() => setParty(null)} />}
     </div>
   )

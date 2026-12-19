@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { ChevronRight, House, LogOut, ScrollText, Smartphone, Sparkles, Star, User, Users, type LucideIcon } from 'lucide-react'
+import { Bell, ChevronRight, House, LogOut, ScrollText, Smartphone, Sparkles, Star, User, Users, type LucideIcon } from 'lucide-react'
 import { PageHeader } from '../../components/ui'
 import { supabase } from '../../lib/supabase'
 import { cn } from '../../lib/utils'
@@ -11,6 +11,7 @@ export const SECTIONS: { to: string; label: string; Icon: LucideIcon; group: 'Ca
   { to: 'casa', label: 'Nome e fuso orario', Icon: House, group: 'Casa' },
   { to: 'membri', label: 'Membri e inviti', Icon: Users, group: 'Casa' },
   { to: 'punti', label: 'Punti nei turni', Icon: Star, group: 'Casa' },
+  { to: 'notifiche', label: 'Notifiche', Icon: Bell, group: 'App' },
   { to: 'installa', label: 'Installa sul telefono', Icon: Smartphone, group: 'App' },
   { to: 'novita', label: 'Novità', Icon: Sparkles, group: 'App' },
   { to: 'log', label: 'Log', Icon: ScrollText, group: 'App' },

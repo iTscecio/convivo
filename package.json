@@ -1,7 +1,7 @@
 {
   "name": "convivo",
   "private": true,
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "prova": "python3 tools/prove/prova_app.py"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

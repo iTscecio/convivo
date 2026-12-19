@@ -75,8 +75,9 @@ button, nav, header { -webkit-user-select: none; user-select: none; -webkit-touc
   0% { transform: translate(0, 0) rotate(0); opacity: 1; }
   100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
 }
-.anim-page { animation: cv-page 260ms cubic-bezier(.2,.7,.2,1) both; }
-.anim-item { animation: cv-item 300ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 35ms); }
+/* backwards: finita l'animazione non resta nessuna trasformazione, così i pannelli fissi restano sullo schermo (bug #003) */
+.anim-page { animation: cv-page 260ms cubic-bezier(.2,.7,.2,1) backwards; }
+.anim-item { animation: cv-item 300ms cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
 .anim-pop { animation: cv-pop 380ms cubic-bezier(.2,.8,.2,1) both; }
 .anim-fade { animation: cv-fade 200ms ease-out both; }
 .anim-sheet { animation: cv-sheet 280ms cubic-bezier(.2,.8,.2,1) both; }

@@ -27,7 +27,7 @@ export default defineConfig({
           { src: '/icons/icon-maskable-512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { navigateFallback: '/index.html', cleanupOutdatedCaches: true },
+      workbox: { navigateFallback: '/index.html', cleanupOutdatedCaches: true, importScripts: ['/push-sw.js'] },
     }),
   ],
   server: { port: 5173, strictPort: true },

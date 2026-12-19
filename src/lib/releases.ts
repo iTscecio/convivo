@@ -3,6 +3,17 @@ export type Release = { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '0.1.5',
+    date: '2026-12-19',
+    items: [
+      'Proponi uno scambio di turni, o chiedi a qualcuno di prendersi il tuo',
+      'Promemoria sul telefono: mattina, sera, turno ricevuto e scambi, in Impostazioni › Notifiche',
+      'Nuove icone disegnate per le faccende, divise per stanza',
+      'Risolto un bug per cui Estrai e Sposta non si aprivano (bug #003)',
+      'Risolto un bug per cui il nome della casa in home veniva tagliato (bug #004)',
+    ],
+  },
+  {
     version: '0.1.4',
     date: '2026-12-19',
     items: [

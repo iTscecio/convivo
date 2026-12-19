@@ -1,11 +1,14 @@
 // Schermate della sezione Turni: ricevono i dati già pronti e avvisano con le callback.
 // Le usa sia la pagina vera (con Supabase) sia l'anteprima (con dati finti).
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
-import { CalendarClock, Check, ChevronLeft, ChevronRight, Dices, GripVertical, Hand, Lock, Plus, Trophy, X } from 'lucide-react'
-import { Avatar, Button, textOn } from '../../components/ui'
+import { ArrowLeftRight, CalendarClock, Check, ChevronLeft, ChevronRight, Dices, GripVertical, Hand, Lock, Plus, Trophy, X } from 'lucide-react'
+import { Avatar, Button, Spinner, textOn } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { buzz, confetti, reducedMotion, replay } from '../../lib/motion'
 import { useScrollLock } from '../../lib/scrollLock'
+import { Portal } from '../../components/Portal'
+import { ChoreIcon, DEFAULT_ICON, ICON_GROUPS, iconKey } from './icons'
+import type { Swap, SwapTurn } from './data'
 import {
   addDays, BADGES, dayTitle, freeByDay, groupForToday, modeLabel, rankStats, repeatLabel, shortDay, WEEKDAYS_SHORT,
   type AssignMode, type Chore, type NeglectedChore, type Occ, type Person, type PersonStats,
@@ -31,13 +34,6 @@ export function Segmented<T extends string>({ value, options, onChange, label, c
         </button>
       ))}
     </div>
-  )
-}
-
-function Emoji({ e, size = 44 }: { e: string; size?: number }) {
-  return (
-    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[13px] bg-accentbg"
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}>{e}</span>
   )
 }
 
@@ -83,7 +79,7 @@ function OccCard({ o, today, me, isAdmin = false, showPoints, onOpen, onDone, on
     <li ref={li} style={{ '--i': index } as CSSProperties} className={cn('anim-item flex items-center gap-3 rounded-[16px] border bg-card p-3',
       missed ? 'border-[#6B3A33]' : mine && !done ? 'border-edge' : 'border-line', done && 'opacity-60')}>
       <button type="button" onClick={() => onOpen(o)} className="flex min-w-0 grow cursor-pointer items-center gap-3 bg-transparent text-left text-ink">
-        <Emoji e={o.emoji} />
+        <ChoreIcon icon={o.emoji} />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="flex min-w-0 items-center gap-2">
             <span className={cn('truncate text-[15.5px] font-semibold', done && 'line-through decoration-mute')}>{o.name}</span>
@@ -175,10 +171,10 @@ export function OggiView({ occs, today, me, isAdmin = false, showPoints, onlyMin
 // Pannello di un turno (tocco su una carta)
 // ---------------------------------------------------------------------
 
-export function OccSheet({ o, today, me, isAdmin, people, onClose, onDone, onTake, onAssign, onMove }: {
+export function OccSheet({ o, today, me, isAdmin, people, onClose, onDone, onTake, onAssign, onMove, onSwap }: {
   o: Occ; today: string; me: string; isAdmin: boolean; people: Person[]
   onClose: () => void; onDone: (o: Occ) => void; onTake: (o: Occ) => void
-  onAssign: (o: Occ, p: Person | null) => void; onMove: (o: Occ, day: string) => void
+  onAssign: (o: Occ, p: Person | null) => void; onMove: (o: Occ, day: string) => void; onSwap?: (o: Occ) => void
 }) {
   useScrollLock()
   const [pickDay, setPickDay] = useState(false)
@@ -187,11 +183,12 @@ export function OccSheet({ o, today, me, isAdmin, people, onClose, onDone, onTak
   const done = o.status === 'done'
   const missed = o.status === 'missed'
   return (
+    <Portal>
     <div className="anim-fade fixed inset-0 z-30 flex touch-none items-end justify-center bg-black/50 md:items-center" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={o.name} onClick={(e) => e.stopPropagation()}
         className="anim-sheet flex max-h-[88dvh] w-full max-w-md flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-[22px] border border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] md:rounded-[22px]">
         <div className="flex items-start gap-3">
-          <Emoji e={o.emoji} size={48} />
+          <ChoreIcon icon={o.emoji} size={48} />
           <div className="flex min-w-0 grow flex-col">
             <h2 className="truncate text-[18px] font-bold">{o.name}</h2>
             <span className={cn('text-[14px]', missed ? 'text-accentink' : 'text-soft')}>
@@ -216,6 +213,9 @@ export function OccSheet({ o, today, me, isAdmin, people, onClose, onDone, onTak
         )}
         {!missed && !done && !mine && (
           <Button variant="secondary" onClick={() => onTake(o)}><Hand className="size-4" aria-hidden />Prendo io</Button>
+        )}
+        {onSwap && mine && !missed && !done && people.length > 1 && (
+          <Button variant="secondary" onClick={() => onSwap(o)}><ArrowLeftRight className="size-4" aria-hidden />Proponi scambio</Button>
         )}
 
         {!done && (
@@ -262,6 +262,7 @@ export function OccSheet({ o, today, me, isAdmin, people, onClose, onDone, onTak
         )}
       </div>
     </div>
+    </Portal>
   )
 }
 
@@ -281,7 +282,7 @@ export function FaccendeView({ chores, showPoints, onNew, onOpen, highlight }: {
           <li key={c.id} style={{ '--i': i } as CSSProperties} className={c.id === highlight ? 'anim-pop' : 'anim-item'}>
             <button type="button" onClick={() => onOpen(c)}
               className="flex w-full cursor-pointer items-center gap-3 rounded-[16px] border border-line bg-card p-3 text-left text-ink hover:border-edge">
-              <Emoji e={c.emoji} />
+              <ChoreIcon icon={c.emoji} />
               <span className="flex min-w-0 grow flex-col gap-1">
                 <span className="flex items-center gap-2">
                   <span className="truncate text-[15.5px] font-semibold">{c.name}</span>
@@ -307,14 +308,13 @@ export function FaccendeView({ chores, showPoints, onNew, onOpen, highlight }: {
 
 export type ChoreDraft = Omit<Chore, 'id'> & { id?: string }
 
-const EMOJIS = ['🧽', '🍽️', '🧺', '🗑️', '🧹', '🛁', '🪴', '🐾', '🛒', '🍳', '🪟', '🛏️']
 
 export function ChoreForm({ initial, people, me, today, showPoints = true, saving, error, onSave, onCancel, onDelete }: {
   initial?: Chore; people: Person[]; me: string; today: string; showPoints?: boolean; saving?: boolean; error?: ReactNode
   onSave: (d: ChoreDraft) => void; onCancel: () => void; onDelete?: () => void
 }) {
-  const [d, setD] = useState<ChoreDraft>(initial ?? {
-    name: '', emoji: EMOJIS[0], repeat: { kind: 'weekdays', days: [] }, startDay: today,
+  const [d, setD] = useState<ChoreDraft>(initial ? { ...initial, emoji: iconKey(initial.emoji) } : {
+    name: '', emoji: DEFAULT_ICON, repeat: { kind: 'weekdays', days: [] }, startDay: today,
     mode: 'rotation', period: 'occurrence', order: 'round_robin', people, points: 1,
   })
   const set = (p: Partial<ChoreDraft>) => setD((x) => ({ ...x, ...p }))
@@ -337,13 +337,7 @@ export function ChoreForm({ initial, people, me, today, showPoints = true, savin
 
       <div className="flex flex-col gap-1.5">
         <span className={label}>Icona</span>
-        <div className="flex flex-wrap gap-1.5">
-          {EMOJIS.map((e) => (
-            <button key={e} type="button" aria-pressed={d.emoji === e} aria-label={`Icona ${e}`} onClick={() => set({ emoji: e })}
-              className={cn('flex size-11 cursor-pointer items-center justify-center rounded-xl border text-[22px]',
-                d.emoji === e ? 'border-pri bg-tint' : 'border-line bg-field')}>{e}</button>
-          ))}
-        </div>
+        <IconPicker value={d.emoji} onChange={(k) => set({ emoji: k })} />
       </div>
 
       <div className="flex flex-col gap-2">
@@ -511,7 +505,7 @@ export function StatsView({ period, setPeriod, stats, neglected, me, showPoints,
           <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-[18px] border border-line bg-card">
             {neglected.map((n) => (
               <li key={n.name} className="flex items-center gap-3 px-4 py-3">
-                <Emoji e={n.emoji} size={36} />
+                <ChoreIcon icon={n.emoji} size={36} />
                 <span className="grow truncate text-[15px] font-semibold">{n.name}</span>
                 <span className="text-right text-[13px] text-mute">
                   {n.missed > 0 && <span className="text-accentink">{n.missed} non {n.missed === 1 ? 'fatto' : 'fatti'}</span>}
@@ -650,6 +644,7 @@ export function Celebration({ badges, onClose }: { badges: string[]; onClose: ()
   }, [onClose])
   if (!first) return null
   return (
+    <Portal>
     <div className="anim-fade fixed inset-0 z-40 flex touch-none items-center justify-center bg-black/55 px-6" onClick={onClose} role="status">
       <div ref={ref} className="anim-pop flex w-full max-w-xs flex-col items-center gap-2 rounded-[22px] border border-edge bg-card px-6 py-7 text-center">
         <span aria-hidden className="text-[56px] leading-none">{first.emoji}</span>
@@ -658,6 +653,7 @@ export function Celebration({ badges, onClose }: { badges: string[]; onClose: ()
         {badges.length > 1 && <span className="text-[13px] text-mute">e altri {badges.length - 1}</span>}
       </div>
     </div>
+    </Portal>
   )
 }
 
@@ -732,6 +728,7 @@ export function ExtractSheet({ chores, people, me, today, onFindNext, onAssign, 
   }
 
   return (
+    <Portal>
     <div className="anim-fade fixed inset-0 z-30 flex touch-none items-end justify-center bg-black/50 md:items-center" onClick={phase === 'rolling' ? undefined : onClose}>
       <div role="dialog" aria-modal="true" aria-label="Estrai" onClick={(e) => e.stopPropagation()}
         className="anim-sheet flex max-h-[88dvh] w-full max-w-md flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-[22px] border border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] md:rounded-[22px]">
@@ -741,7 +738,9 @@ export function ExtractSheet({ chores, people, me, today, onFindNext, onAssign, 
               <ChevronLeft className="size-5" aria-hidden />
             </button>
           )}
-          <h2 className="grow text-[18px] font-bold">{phase === 'pick' ? 'Estrai: quale faccenda?' : chore ? `${chore.emoji} ${chore.name}` : ''}</h2>
+          <h2 className="flex min-w-0 grow items-center gap-1.5 text-[18px] font-bold">
+            {phase === 'pick' ? 'Estrai: quale faccenda?' : chore ? <><ChoreIcon icon={chore.emoji} size={30} /><span className="truncate">{chore.name}</span></> : ''}
+          </h2>
           {phase !== 'rolling' && (
             <button type="button" onClick={onClose} aria-label="Chiudi" className="flex size-10 cursor-pointer items-center justify-center rounded-xl bg-transparent text-mute hover:text-ink">
               <X className="size-5" aria-hidden />
@@ -756,7 +755,7 @@ export function ExtractSheet({ chores, people, me, today, onFindNext, onAssign, 
                 <li key={c.id} style={{ '--i': i } as CSSProperties} className="anim-item">
                   <button type="button" onClick={() => pick(c)}
                     className="flex w-full cursor-pointer items-center gap-3 rounded-[14px] border border-line bg-field p-2.5 text-left text-ink hover:border-edge">
-                    <Emoji e={c.emoji} size={38} />
+                    <ChoreIcon icon={c.emoji} size={38} />
                     <span className="grow truncate text-[15px] font-semibold">{c.name}</span>
                     <ChevronRight className="size-4 text-mute" aria-hidden />
                   </button>
@@ -814,5 +813,167 @@ export function ExtractSheet({ chores, people, me, today, onFindNext, onAssign, 
         )}
       </div>
     </div>
+    </Portal>
+  )
+}
+
+// ---------------------------------------------------------------------
+// Scelta dell'icona, divisa per stanza
+// ---------------------------------------------------------------------
+
+export function IconPicker({ value, onChange }: { value: string; onChange: (k: string) => void }) {
+  return (
+    <div className="flex max-h-[300px] flex-col gap-3 overflow-y-auto overscroll-contain rounded-xl border border-line bg-field p-3">
+      {ICON_GROUPS.map((g) => (
+        <div key={g.name} className="flex flex-col gap-1.5">
+          <span className="text-[12.5px] font-semibold text-mute">{g.name}</span>
+          <div className="grid grid-cols-6 gap-1.5">
+            {g.icons.map(([k, label, Icon]) => (
+              <button key={k} type="button" aria-pressed={value === k} aria-label={label} title={label} onClick={() => onChange(k)}
+                className={cn('flex aspect-square cursor-pointer items-center justify-center rounded-xl border',
+                  value === k ? 'border-pri bg-tint' : 'border-transparent bg-transparent hover:border-line')}>
+                <Icon className="size-6" style={{ color: g.color }} strokeWidth={1.7} />
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------
+// Scambi: richieste in arrivo e inviate, e pannello per proporne uno
+// ---------------------------------------------------------------------
+
+function turnText(t: SwapTurn, today: string) {
+  return `${t.name} ${shortDay(t.day, today)}`
+}
+
+export function SwapBanner({ swaps, today, onAnswer, onCancel }: {
+  swaps: Swap[]; today: string
+  onAnswer: (s: Swap, accept: boolean) => void; onCancel: (s: Swap) => void
+}) {
+  if (!swaps.length) return null
+  return (
+    <section className="flex flex-col gap-2">
+      <SectionTitle tone="amber" count={swaps.length}>Scambi</SectionTitle>
+      <ul className="flex flex-col gap-2">
+        {swaps.map((s, i) => (
+          <li key={s.id} style={{ '--i': i } as CSSProperties} className="anim-item flex flex-col gap-3 rounded-[16px] border border-edge bg-card p-3.5">
+            <div className="flex items-start gap-3">
+              <Avatar text={(s.incoming ? s.from : s.to).initials} color={(s.incoming ? s.from : s.to).color} size={34} label={(s.incoming ? s.from : s.to).name} />
+              <div className="flex min-w-0 flex-col gap-0.5 text-[14.5px]">
+                {s.incoming ? (
+                  s.toOcc ? <>
+                    <span className="font-semibold">{s.from.name} ti propone uno scambio</span>
+                    <span className="text-soft">Tu fai {turnText(s.fromOcc, today)}</span>
+                    <span className="text-soft">{s.from.name} fa {turnText(s.toOcc, today)}</span>
+                  </> : <>
+                    <span className="font-semibold">{s.from.name} ti chiede di prendere</span>
+                    <span className="text-soft">{turnText(s.fromOcc, today)}</span>
+                  </>
+                ) : <>
+                  <span className="font-semibold">In attesa di {s.to.name}</span>
+                  <span className="text-soft">{s.toOcc ? `${turnText(s.fromOcc, today)} ⇄ ${turnText(s.toOcc, today)}` : `Cedi ${turnText(s.fromOcc, today)}`}</span>
+                </>}
+              </div>
+            </div>
+            {s.incoming ? (
+              <div className="flex gap-2">
+                <Button className="h-11 flex-1" onClick={() => onAnswer(s, true)}><Check className="size-4" aria-hidden />Accetta</Button>
+                <Button variant="secondary" className="h-11 flex-1" onClick={() => onAnswer(s, false)}>Rifiuta</Button>
+              </div>
+            ) : (
+              <Button variant="ghost" className="h-10 self-start px-2 text-[14px]" onClick={() => onCancel(s)}>Annulla richiesta</Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function SwapSheet({ o, people, me, today, loadTurns, onSend, onClose }: {
+  o: Occ; people: Person[]; me: string; today: string
+  loadTurns: (p: Person) => Promise<SwapTurn[]>
+  onSend: (to: Person, toTurn: SwapTurn | null) => Promise<boolean>
+  onClose: () => void
+}) {
+  useScrollLock()
+  const [who, setWho] = useState<Person | null>(null)
+  const [turns, setTurns] = useState<SwapTurn[] | null>(null)
+  const [pick, setPick] = useState<string>('cedi')
+  const [sending, setSending] = useState(false)
+  const others = people.filter((p) => p.id !== me)
+  const choose = async (p: Person) => {
+    setWho(p); setTurns(null); setPick('cedi')
+    setTurns(await loadTurns(p))
+  }
+  const send = async () => {
+    if (!who) return
+    setSending(true)
+    const ok = await onSend(who, pick === 'cedi' ? null : turns?.find((t) => t.id === pick) ?? null)
+    setSending(false)
+    if (ok) onClose()
+  }
+  return (
+    <Portal>
+      <div className="anim-fade fixed inset-0 z-30 flex touch-none items-end justify-center bg-black/50 md:items-center" onClick={onClose}>
+        <div role="dialog" aria-modal="true" aria-label="Proponi scambio" onClick={(e) => e.stopPropagation()}
+          className="anim-sheet flex max-h-[88dvh] w-full max-w-md flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-[22px] border border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] md:rounded-[22px]">
+          <div className="flex items-center gap-2">
+            {who && (
+              <button type="button" onClick={() => setWho(null)} aria-label="Indietro" className="flex size-10 cursor-pointer items-center justify-center rounded-xl bg-transparent text-mute hover:text-ink">
+                <ChevronLeft className="size-5" aria-hidden />
+              </button>
+            )}
+            <h2 className="grow text-[18px] font-bold">{who ? `Scambio con ${who.name}` : 'Proponi scambio'}</h2>
+            <button type="button" onClick={onClose} aria-label="Chiudi" className="flex size-10 cursor-pointer items-center justify-center rounded-xl bg-transparent text-mute hover:text-ink">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <div className="flex items-center gap-2 rounded-xl bg-field px-3 py-2.5 text-[14px] text-soft">
+            <ChoreIcon icon={o.emoji} size={30} />
+            <span>Il tuo turno: <b className="text-ink">{o.name}</b>, {dayTitle(o.day, today).toLowerCase()}</span>
+          </div>
+
+          {!who ? (
+            <>
+              <span className="text-[13px] font-semibold text-soft">Con chi?</span>
+              <div className="grid grid-cols-3 gap-2">
+                {others.map((p) => (
+                  <button key={p.id} type="button" onClick={() => choose(p)}
+                    className="flex cursor-pointer flex-col items-center gap-1.5 rounded-[14px] border border-line bg-field px-2 py-3 hover:border-edge">
+                    <Avatar text={p.initials} color={p.color} size={44} label={p.name} />
+                    <span className="max-w-full truncate text-[13.5px] font-semibold">{p.name}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="text-[13px] font-semibold text-soft">In cambio</span>
+              <div role="radiogroup" aria-label="In cambio" className="flex flex-col gap-2">
+                <button type="button" role="radio" aria-checked={pick === 'cedi'} onClick={() => setPick('cedi')}
+                  className={cn('flex cursor-pointer items-center gap-3 rounded-[14px] border p-3 text-left text-ink', pick === 'cedi' ? 'border-pri bg-tint' : 'border-line bg-field')}>
+                  <Hand className="size-5 text-amberink" aria-hidden />
+                  <span className="flex flex-col"><span className="text-[15px] font-semibold">Niente, glielo cedo</span><span className="text-[13px] text-mute">{who.name} si prende il tuo turno</span></span>
+                </button>
+                {turns === null ? <Spinner /> : turns.map((t) => (
+                  <button key={t.id} type="button" role="radio" aria-checked={pick === t.id} onClick={() => setPick(t.id)}
+                    className={cn('flex cursor-pointer items-center gap-3 rounded-[14px] border p-2.5 text-left text-ink', pick === t.id ? 'border-pri bg-tint' : 'border-line bg-field')}>
+                    <ChoreIcon icon={t.icon} size={34} />
+                    <span className="flex min-w-0 flex-col"><span className="truncate text-[15px] font-semibold">{t.name}</span><span className="text-[13px] text-mute">{dayTitle(t.day, today)}</span></span>
+                  </button>
+                ))}
+                {turns !== null && !turns.length && <p className="pl-1 text-[13px] text-mute">{who.name} non ha turni nei prossimi 14 giorni.</p>}
+              </div>
+              <Button onClick={send} loading={sending}><ArrowLeftRight className="size-4" aria-hidden />Invia richiesta</Button>
+            </>
+          )}
+        </div>
+      </div>
+    </Portal>
   )
 }

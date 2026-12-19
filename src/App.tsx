@@ -19,6 +19,7 @@ import House from './pages/settings/House'
 import Members from './pages/settings/Members'
 import Points from './pages/settings/Points'
 import Install from './pages/settings/Install'
+import Notifiche from './pages/settings/Notifiche'
 import Releases from './pages/settings/Releases'
 import Log from './pages/settings/Log'
 import { WhatsNew } from './components/WhatsNew'
@@ -85,6 +86,7 @@ export default function App() {
             <Route path="casa" element={<House />} />
             <Route path="membri" element={<Members />} />
             <Route path="punti" element={<Points />} />
+            <Route path="notifiche" element={<Notifiche />} />
             <Route path="installa" element={<Install />} />
             <Route path="novita" element={<Releases />} />
             <Route path="log" element={<Log />} />

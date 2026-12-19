@@ -15,9 +15,9 @@ export function HouseChip({ name }: { name: string }) {
     timer.current = window.setTimeout(() => setLine(null), 2600)
   }
   return (
-    <span className="mt-1.5 flex max-w-full items-center gap-2 self-start">
+    <span className="mt-1.5 flex w-full min-w-0 items-center gap-2">
       <button type="button" onClick={say}
-        className="inline-flex max-w-[60%] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[13px] font-semibold text-soft hover:border-edge">
+        className="inline-flex max-w-full shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[13px] font-semibold text-soft hover:border-edge">
         <House className="size-3.5 shrink-0" aria-hidden />
         <span className="truncate">{name}</span>
       </button>

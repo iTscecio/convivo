@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 // Lettura e scrittura dei turni su Supabase.
 import { useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -139,8 +140,12 @@ export function useLiveChores(hid: string) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'chore_occurrences', filter: `household_id=eq.${hid}` }, () => {
         qc.invalidateQueries({ queryKey: ['chore_occ', hid] })
         qc.invalidateQueries({ queryKey: ['chore_free', hid] })
+        qc.invalidateQueries({ queryKey: ['chore_swaps', hid] })
         qc.invalidateQueries({ queryKey: ['summary', hid] })
         qc.invalidateQueries({ queryKey: ['my_chores', hid] })
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chore_swaps', filter: `household_id=eq.${hid}` }, () => {
+        qc.invalidateQueries({ queryKey: ['chore_swaps', hid] })
       })
       .subscribe()
     return () => { supabase.removeChannel(ch) }
@@ -195,4 +200,55 @@ export function newBadges(hid: string, userId: string, badges: string[]): string
   } catch {
     return []
   }
+}
+
+// ---------------------------------------------------------------------
+// Scambi
+// ---------------------------------------------------------------------
+/** Client senza tipi per le tabelle nuove della 0.1.5. */
+export const db = supabase as unknown as SupabaseClient
+
+export type SwapTurn = { id: string; day: string; name: string; icon: string }
+export type Swap = { id: string; from: Person; to: Person; fromOcc: SwapTurn; toOcc: SwapTurn | null; incoming: boolean }
+
+type SwapRow = {
+  id: string; from_user: string; to_user: string
+  a: { id: string; scheduled_at: string; chore: { name: string; icon: string } | null } | null
+  b: { id: string; scheduled_at: string; chore: { name: string; icon: string } | null } | null
+}
+
+export function useSwaps(hid: string, tz: string, userId: string, people: Person[] | undefined) {
+  return useQuery({
+    queryKey: ['chore_swaps', hid, userId],
+    enabled: !!people,
+    queryFn: async (): Promise<Swap[]> => {
+      const { data, error } = await db.from('chore_swaps')
+        .select('id, from_user, to_user, a:chore_occurrences!chore_swaps_from_occ_fkey(id, scheduled_at, chore:chores(name, icon)), b:chore_occurrences!chore_swaps_to_occ_fkey(id, scheduled_at, chore:chores(name, icon))')
+        .eq('household_id', hid).eq('status', 'pending')
+        .or(`from_user.eq.${userId},to_user.eq.${userId}`)
+        .order('created_at')
+      if (error) throw error
+      const turn = (o: SwapRow['a']): SwapTurn | null => o && ({ id: o.id, day: dayIn(tz, o.scheduled_at), name: o.chore?.name ?? '', icon: o.chore?.icon ?? 'sparkles' })
+      return ((data ?? []) as unknown as SwapRow[]).flatMap((r) => {
+        const from = people!.find((p) => p.id === r.from_user)
+        const to = people!.find((p) => p.id === r.to_user)
+        const a = turn(r.a)
+        if (!from || !to || !a) return []
+        return [{ id: r.id, from, to, fromOcc: a, toOcc: turn(r.b), incoming: r.to_user === userId }]
+      })
+    },
+  })
+}
+
+/** Turni da fare di una persona da oggi ai prossimi 14 giorni (per proporre uno scambio). */
+export async function turnsOf(hid: string, tz: string, today: string, personId: string): Promise<SwapTurn[]> {
+  const [y, m, d] = today.split('-').map(Number)
+  const { data, error } = await supabase.from('chore_occurrences')
+    .select('id, scheduled_at, chore:chores(name, icon)')
+    .eq('household_id', hid).eq('assignee_id', personId).in('status', ['todo', 'reassigned'])
+    .gte('scheduled_at', new Date(y, m - 1, d).toISOString())
+    .lt('scheduled_at', new Date(y, m - 1, d + 15).toISOString())
+    .order('scheduled_at')
+  if (error) throw error
+  return data.map((o) => ({ id: o.id, day: dayIn(tz, o.scheduled_at), name: o.chore?.name ?? '', icon: o.chore?.icon ?? 'sparkles' }))
 }

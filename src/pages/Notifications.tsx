@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, PageHeader, Spinner } from '../components/ui'
 import { useHousehold } from '../lib/household'
@@ -38,7 +39,8 @@ export default function Notifications() {
                 <li key={n.id} className="flex gap-3 px-4 py-3">
                   <span className={`mt-2 size-2 shrink-0 rounded-full ${n.read_at ? 'bg-transparent' : 'bg-pri'}`} aria-label={n.read_at ? undefined : 'Non letta'} />
                   <div className="flex flex-col">
-                    <span className="text-[15px] font-medium">{n.title}</span>
+                    {n.type.startsWith('chore') ? <Link to="/turni" className="text-[15px] font-medium text-ink no-underline">{n.title}</Link>
+                      : <span className="text-[15px] font-medium">{n.title}</span>}
                     {n.body && <span className="text-[13px] text-soft">{n.body}</span>}
                     <span className="text-[12px] text-mute">{when(n.created_at)}</span>
                   </div>

@@ -2,6 +2,15 @@
 
 Dettagli tecnici di ogni versione. Le note per chi usa l'app stanno in `src/lib/releases.ts` (Impostazioni › Novità).
 
+## 0.1.5 (19 dicembre 2026)
+- #003: `.anim-page` e `.anim-item` con `animation-fill-mode: backwards` (con `both` la trasformazione finale restava attiva e faceva da contenitore ai pannelli `fixed`, che finivano in fondo alla pagina); pannelli aperti con `Portal` su `document.body`.
+- #004: `HouseChip` senza `max-w-[60%]`: il nome resta intero, si accorcia la frase.
+- IMPR-026: `src/pages/turni/icons.tsx`, 72 icone lucide divise per stanza nei colori del tema, senza riquadro; `IconPicker` nel modulo; le emoji vecchie diventano chiavi (migrazione + `iconKey` nell'app).
+- IMPR-021: tabella `chore_swaps` (sola lettura per i diretti interessati e gli amministratori), RPC `propose_swap`, `respond_swap`, `cancel_swap`, job `job_expire_swaps` (cron `convivo-swaps-expire`). L'assegnazione dello scambio passa il controllo del trigger con `convivo.swap` locale alla transazione. Nuovi tipi di notifica `chore_swap_request`/`chore_swap_response`. Nell'app: `SwapBanner` in Oggi, `SwapSheet` da Proponi scambio.
+- IMPR-020: tabella `push_prefs`; `push_jobs()` (turni ricevuti a mano, scambi, mattina e sera all'ora scelta nel fuso della casa, una volta al giorno); chiavi VAPID e segreto nel vault (`convivo_vapid_public/private`, `convivo_push_secret`, `convivo_push_url`); `push_kick()` con pg_net, ogni 5 minuti (cron `convivo-push`) e subito dopo le notifiche interessate. Funzione Edge `push` (`supabase/functions/push`, web-push): con il segreto manda i lavori, con il token di un utente e `{test:true}` manda una prova. Service worker: `public/push-sw.js` via `workbox.importScripts`. Pagina Impostazioni › Notifiche.
+- Migrazione `20261219000900_scambi_promemoria_icone.sql` (applicata). Test `supabase/tests/50_scambi_promemoria.sql`.
+- Prova dell'app vera: `tools/prove/prova_app.py` (`npm run prova` dopo `npm run build` e `npx vite preview --port 4174`), con Supabase simulato e controlli su pannelli, scorrimento bloccato, Estrai, scambi, icone, notifiche.
+
 ## 0.1.4 (19 dicembre 2026)
 - #002: `groupForToday` non mette in Non fatti i turni liberi scaduti senza assegnatario (restano nelle statistiche come rimasti liberi); sulle carte Non fatto solo Sposta, niente Prendo io.
 - IMPR-018: migrazione `20261219000800_turni_permessi_serie.sql` (applicata). `chore_occurrence_before_update`: Fatto/da fare solo sul proprio turno o da amministratore (42501); `completed_by` = assegnatario del turno (o chi segna, se era libero). Nell'app il cerchio e il tasto Fatto compaiono solo sui propri turni, o su tutti per gli amministratori.
