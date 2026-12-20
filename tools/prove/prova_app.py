@@ -93,12 +93,16 @@ def rest(table, method, q, headers):
     if table == 'chore_swaps': return 200, SWAPS
     if table == 'push_prefs': return 200, None if single else []
     if table == 'notifications': return 200, []
+    if table == 'household_invites':
+        return 200, [{'id': 'inv-1', 'role': 'member', 'email': None, 'expires_at': at(5), 'accepted_at': at(-1), 'revoked_at': None,
+                      'created_at': at(-2), 'uses': 2}]
     return 200, [] if not single else None
 
 def rpc(name, body):
     CALLS.append(name)
     if name == 'get_dashboard_summary': return {'chores_week_done': 4, 'bills_unpaid_amount': 0, 'deadlines_7d': 1}
     if name == 'get_chore_streaks': return [{'user_id': ME, 'current': 3, 'best': 5, 'total': 12, 'badges': ['turni_1', 'turni_10', 'serie_3']}]
+    if name == 'create_invite': return [{'invite_id': 'inv-2', 'token': 'abc', 'expires_at': at(7)}]
     if name == 'get_chore_stats': return {'people': [{'user_id': ME, 'done': 4, 'missed': 1, 'points': 6}], 'neglected': []}
     return None
 
@@ -220,6 +224,14 @@ async def main():
         check(await pg.query_selector('text=Mattina') is not None, 'notifiche: pagina con i promemoria')
         await pg.click('[aria-label="Promemoria di sera"]'); await pg.wait_for_timeout(400)
         check(any(c.startswith('POST push_prefs') for c in CALLS), 'notifiche: le scelte si salvano')
+
+        # Membri e inviti: link per più persone
+        await pg.goto(BASE + '/impostazioni/membri'); await pg.wait_for_timeout(3600)
+        await pg.screenshot(path='/tmp/prova-membri.png', full_page=True)
+        check(await pg.query_selector('text=2 persone entrate') is not None, 'inviti: il link mostra quante persone sono entrate')
+        await pg.click('button:has-text("Crea link di invito")'); await pg.wait_for_timeout(600)
+        check('create_invite' in CALLS, 'inviti: si crea un link')
+        check(await pg.query_selector('text=Un link per tutte le persone') is not None, 'inviti: il testo dice che vale per più persone')
 
         check(not errors, 'nessun errore JavaScript' + ('' if not errors else ': ' + '; '.join(errors[:3])))
         await b.close()

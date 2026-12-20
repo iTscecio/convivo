@@ -31,7 +31,7 @@ src/
   pages/turni/  Gestione turni: modello (provato), dati Supabase, schermate
   pages/settings/  Profilo, Casa, Membri e inviti, Punti nei turni, Installa
   types/database.ts   tipi generati dal database
-supabase/       migrazioni SQL (già applicate al progetto Supabase di Francoforte) e test SQL (`tests/apply.sh`, poi `10_…`, `20_turni.sql`, `30_minorenni.sql`, `40_permessi_serie.sql`, `50_scambi_promemoria.sql`)
+supabase/       migrazioni SQL (già applicate al progetto Supabase di Francoforte) e test SQL (`tests/apply.sh`, poi `10_…`, `20_turni.sql`, `30_minorenni.sql`, `40_permessi_serie.sql`, `50_scambi_promemoria.sql`, `60_inviti.sql`)
 public/icons/   icone e favicon
 wrangler.jsonc  pubblicazione su Cloudflare
 ```

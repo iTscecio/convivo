@@ -26,11 +26,12 @@ function useInvites(hid: string, enabled: boolean) {
     enabled,
     queryFn: async () => {
       const { data, error } = await supabase.from('household_invites')
-        .select('id, role, expires_at, accepted_at, revoked_at, created_at')
-        .eq('household_id', hid).is('accepted_at', null).is('revoked_at', null)
+        .select('id, role, email, expires_at, accepted_at, revoked_at, created_at, uses')
+        .eq('household_id', hid).is('revoked_at', null)
         .gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false })
       if (error) throw error
-      return data
+      // i link senza email restano attivi anche dopo che qualcuno è entrato
+      return data.filter((i) => !i.email || !i.accepted_at)
     },
   })
 }
@@ -139,7 +140,7 @@ export default function Members() {
           <section className="flex flex-col gap-3">
             <div>
               <h3 className="text-[17px] font-bold">Invita qualcuno</h3>
-              <p className="text-[14px] text-soft">Un link per una persona: vale 7 giorni e si usa una volta sola.</p>
+              <p className="text-[14px] text-soft">Un link per tutte le persone che vuoi: vale 7 giorni.</p>
             </div>
             <Card className="flex flex-col gap-3.5">
               <div className="flex flex-col gap-1.5">
@@ -160,7 +161,7 @@ export default function Members() {
                     className="h-12 rounded-xl border border-dashed border-edge bg-transparent px-3.5 text-[16px] text-soft" />
                   <Button onClick={share}><Share2 className="size-4" aria-hidden />Condividi link</Button>
                   <Button variant="secondary" onClick={copy}><Copy className="size-4" aria-hidden />{copied ? 'Copiato' : 'Copia'}</Button>
-                  <p className="text-[13px] text-mute">Il link si vede solo adesso: se lo perdi, creane uno nuovo.</p>
+                  <p className="text-[13px] text-mute">Vale per tutte le persone a cui lo mandi. Si vede solo adesso: se lo perdi, creane uno nuovo.</p>
                 </>
               ) : (
                 <Button onClick={create} loading={busy}>Crea link di invito</Button>
@@ -169,15 +170,17 @@ export default function Members() {
           </section>
           {!!invites.data?.length && (
             <section className="flex flex-col gap-2">
-              <h3 className="text-[15px] font-bold">In attesa</h3>
+              <h3 className="text-[15px] font-bold">Link attivi</h3>
               <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-[18px] border border-line bg-card">
                 {invites.data.map((i) => (
                   <li key={i.id} className="flex items-center justify-between gap-3 px-4 py-2">
                     <div className="flex flex-col">
                       <span className="text-[14px] font-semibold">Invito come {roleLabel(i.role).toLowerCase()}</span>
-                      <span className="text-[13px] text-mute">scade tra {daysLeft(i.expires_at)} giorni</span>
+                      <span className="text-[13px] text-mute">
+                        {i.uses ? `${i.uses} ${i.uses === 1 ? 'persona entrata' : 'persone entrate'}` : 'Nessuno è ancora entrato'} · scade tra {daysLeft(i.expires_at)} giorni
+                      </span>
                     </div>
-                    <Button variant="ghost" className="h-11 px-3 text-danger" onClick={() => revoke(i.id)}>Annulla</Button>
+                    <Button variant="ghost" className="h-11 px-3 text-danger" onClick={() => revoke(i.id)}>Annulla link</Button>
                   </li>
                 ))}
               </ul>

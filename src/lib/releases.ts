@@ -9,6 +9,7 @@ export const RELEASES: Release[] = [
       'Proponi uno scambio di turni, o chiedi a qualcuno di prendersi il tuo',
       'Promemoria sul telefono: mattina, sera, turno ricevuto e scambi, in Impostazioni › Notifiche',
       'Nuove icone disegnate per le faccende, divise per stanza',
+      'Un link di invito vale per tutte le persone a cui lo mandi',
       'Risolto un bug per cui Estrai e Sposta non si aprivano (bug #003)',
       'Risolto un bug per cui il nome della casa in home veniva tagliato (bug #004)',
     ],

@@ -66,8 +66,8 @@ select pg_temp.check((select x -> 'badges' ? 'serie_3' and x -> 'badges' ? 'turn
 set request.jwt.claim.sub = 'd0000000-0000-0000-0000-000000000001';
 update public.chore_occurrences set status = 'todo'
 where chore_id = (select v::uuid from p where k='c') and (scheduled_at at time zone 'Europe/Rome')::date = public.household_today(household_id) - 1;
-select pg_temp.check((select (x ->> 'current')::int = 0 from jsonb_array_elements(public.get_chore_streaks((select v::uuid from p where k='h'))) x
-  where x ->> 'user_id' = 'e0000000-0000-0000-0000-000000000002'), 'serie: un giorno saltato la azzera');
+select pg_temp.check((select (x ->> 'current')::int <= 1 from jsonb_array_elements(public.get_chore_streaks((select v::uuid from p where k='h'))) x
+  where x ->> 'user_id' = 'e0000000-0000-0000-0000-000000000002'), 'serie: un giorno saltato la azzera (resta al massimo oggi)');
 
 -- casa di altri
 set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';

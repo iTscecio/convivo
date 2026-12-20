@@ -41,13 +41,8 @@ end $$;
 -- ============ Bruno accetta =========================================
 set request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000002';
 select pg_temp.check(public.accept_invite((select v from ctx where k='token')) = (select v::uuid from ctx where k='h1'), 'Bruno accetta l''invito');
-do $$ begin
-  perform public.accept_invite((select v from ctx where k='token'));
-  raise exception 'TEST FALLITO: invito riusato';
-exception when raise_exception then
-  if sqlerrm like 'TEST FALLITO%' then raise; end if;
-  raise notice 'ok  invito non riutilizzabile';
-end $$;
+-- riaprire il link quando si è già in casa non fa danni
+select pg_temp.check(public.accept_invite((select v from ctx where k='token')) = (select v::uuid from ctx where k='h1'), 'link riaperto da chi è già in casa: nessun errore');
 select pg_temp.check((select count(*) from public.household_members where household_id = (select v::uuid from ctx where k='h1')) = 2, 'due membri nella Casa Rossi');
 do $$ begin
   perform public.create_invite((select v::uuid from ctx where k='h1'));

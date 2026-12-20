@@ -773,6 +773,7 @@ export type Database = {
           revoked_at: string | null
           role: Database["public"]["Enums"]["household_role"]
           token_hash: string
+          uses: number
         }
         ComputedFields: never
         Insert: {
@@ -787,6 +788,7 @@ export type Database = {
           revoked_at?: string | null
           role?: Database["public"]["Enums"]["household_role"]
           token_hash: string
+          uses?: number
         }
         Update: {
           accepted_at?: string | null
@@ -800,6 +802,7 @@ export type Database = {
           revoked_at?: string | null
           role?: Database["public"]["Enums"]["household_role"]
           token_hash?: string
+          uses?: number
         }
         Relationships: [
           {
